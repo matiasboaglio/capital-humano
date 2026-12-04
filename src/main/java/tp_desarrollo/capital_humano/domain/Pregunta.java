@@ -1,14 +1,11 @@
 package tp_desarrollo.capital_humano.domain;
+
 import lombok.Getter;
 import lombok.Setter;
-
 import java.util.Set;
 
-
+@Getter @Setter
 public class Pregunta {
-
-    @Getter
-    @Setter
     private String idPregunta;
     private String nombre;
     private String enunciado;

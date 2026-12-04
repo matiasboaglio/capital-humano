@@ -2,9 +2,9 @@ package tp_desarrollo.capital_humano.domain;
 
 import lombok.Getter;
 import lombok.Setter;
+import java.util.Set;
 
-@Getter
-@Setter
+@Getter @Setter
 public class Factor {
     private String idFactor;
     private String nombre;
@@ -12,6 +12,5 @@ public class Factor {
     private int nroOrden;
     private boolean eliminado;
     private Competencia competencia;
-    private Set<Preguntas> preguntas;
-
+    private Set<Pregunta> preguntas;
 }

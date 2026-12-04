@@ -2,12 +2,10 @@ package tp_desarrollo.capital_humano.domain;
 
 import lombok.Getter;
 import lombok.Setter;
-
 import java.util.Date;
 import java.util.Set;
 
-@Getter
-@Setter
+@Getter @Setter
 public class Funcion {
     private String idFuncion;
     private String nombre;

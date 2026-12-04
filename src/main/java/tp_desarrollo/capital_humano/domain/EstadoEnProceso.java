@@ -2,12 +2,12 @@ package tp_desarrollo.capital_humano.domain;
 
 public class EstadoEnProceso extends EstadoCuestionario {
         @Override
-        public ingresar(Cuestionario C){}
+        public void ingresar(Cuestionario C){}
         @Override
-        public responder(Cuestionario C){}
+        public void responder(Cuestionario C){}
         @Override
-        public finalizar(Cuestionario C){}
+        public void finalizar(Cuestionario C){}
         @Override
-        public expirar(Cuestionario C){}
+        public void expirar(Cuestionario C){}
     }
 

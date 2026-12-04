@@ -4,6 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.Set;
 
 @Getter @Setter 
 public class Cuestionario {
@@ -19,4 +20,7 @@ public class Cuestionario {
     private Integer cantidadAccesos;
     private LocalDate ultimoIngreso;
     private String idEvaluacion;
+    private Funcion funcion;
+    private ResultadoCuestionario resultadoCuestionario;
+    private Set<BloqueCuestionario> bloquesDelCuestionario;
 }

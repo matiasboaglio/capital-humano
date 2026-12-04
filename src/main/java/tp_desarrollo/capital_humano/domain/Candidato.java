@@ -16,4 +16,5 @@ public class Candidato {
     private TipoDocumento tipoDocumento;
     private String numeroDocumento;
     private String telefono;
+    private Usuario usuario;
 }

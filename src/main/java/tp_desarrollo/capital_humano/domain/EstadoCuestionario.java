@@ -13,5 +13,5 @@ public abstract class EstadoCuestionario {
     public void expirar(Cuestionario c){
         //exc
     }
-
+    public abstract String getCodigo();
 }

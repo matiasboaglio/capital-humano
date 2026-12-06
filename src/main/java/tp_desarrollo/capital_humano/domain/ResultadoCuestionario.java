@@ -1,14 +1,32 @@
 package tp_desarrollo.capital_humano.domain;
 
 import java.math.BigDecimal;
-import java.util.Date;
+import java.time.LocalDateTime;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
+@Entity 
+@Table (name = "resultado_cuestionario")
 @Getter @Setter 
 public class ResultadoCuestionario {
-    private String idCuestionario;
+    @Id 
+    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "id_cuestionario", nullable = false)
+    private Cuestionario cuestionario;
+
+    @Column (name = "puntaje_obtenido")
     private BigDecimal puntajeObtenido;
+
+    @Column (name = "puntaje_requerido")
     private BigDecimal puntajeRequerido;
-    private Date fechaCalculo;
+
+    @Column (name = "fecha_calculo")
+    private LocalDateTime fechaHoraCalculo;
 }

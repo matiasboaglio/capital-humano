@@ -3,14 +3,17 @@ package tp_desarrollo.capital_humano.domain;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
+import tp_desarrollo.capital_humano.generator.IdPrefijado;
+
 @Entity
 @Table(name = "funcion")
 @Getter @Setter
 public class Funcion {
     @Id
+    @IdPrefijado(prefijo = "FU", secuencia = "seq_funcion")
     @Column(name = "id_funcion")
     private String idFuncion;
 
@@ -20,9 +23,8 @@ public class Funcion {
     @Column (name = "empresa", nullable = false)
     private String empresa;
 
-    @Temporal(TemporalType.DATE)
     @Column (name = "fechaFinalizacion", nullable = false)
-    private Date fechaFinalizacion;
+    private LocalDate fechaFinalizacion;
 
     @Column (name = "descripcion", nullable = false)
     private String descripcion;

@@ -9,4 +9,8 @@ public class EstadoActivo extends EstadoCuestionario {
     public void finalizar(Cuestionario C){}
     @Override
     public void expirar(Cuestionario C){}
+    @Override
+    public String getCodigo() {
+        return "ACTIVO";
+    }
 }

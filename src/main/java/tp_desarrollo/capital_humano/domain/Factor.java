@@ -1,24 +1,22 @@
 package tp_desarrollo.capital_humano.domain;
 
-import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.Setter;
-
 import java.util.HashSet;
 import java.util.Set;
 import jakarta.persistence.*;
+import tp_desarrollo.capital_humano.generator.IdPrefijado;
 
 @Entity
 @Table (name = "factor")
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter @Setter
 public class Factor {
     @Id
+    @IdPrefijado(prefijo = "FA", secuencia = "seq_factor")
     @Column (name = "id_factor")
     private String idFactor;
 
-    @Column (name = "nombre", nullable = false, length = 160)
+    @Column (name = "nombre")
     private String nombre;
 
     @Column (name = "descripcion", columnDefinition = "TEXT")

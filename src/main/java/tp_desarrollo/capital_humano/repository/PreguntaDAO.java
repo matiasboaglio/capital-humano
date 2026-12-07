@@ -16,6 +16,8 @@ public interface PreguntaDAO extends JpaRepository<Pregunta, String> {
 
     List<Pregunta> findByNombreContainingIgnoreCase(String nombre);
 
+    List<Pregunta> findByNombreContainingIgnoreCaseAndEliminadoFalse(String nombre);
+
     List<Pregunta> findByFactor_IdFactor(String idFactor);
 
     List<Pregunta> findByFactor_IdFactorAndEliminadoFalse(String idFactor);

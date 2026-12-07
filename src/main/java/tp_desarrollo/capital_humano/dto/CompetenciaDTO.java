@@ -6,7 +6,7 @@ public record CompetenciaDTO(
         String idCompetencia,
         String nombre,
         String descripcion,
-        Set<FactorDTO> factores,
+        Set<String> idFactores,
         Set<FuncionCompetenciaDTO> funciones,
         String tipo,
         String detalles

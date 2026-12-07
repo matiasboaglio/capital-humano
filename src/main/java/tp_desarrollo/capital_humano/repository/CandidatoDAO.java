@@ -1,8 +1,6 @@
 package tp_desarrollo.capital_humano.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import tp_desarrollo.capital_humano.domain.Candidato;
 import java.util.List;
@@ -14,17 +12,5 @@ public interface CandidatoDAO extends JpaRepository<Candidato, String> {
     List<Candidato> findByNombreContainingIgnoreCaseAndEliminadoFalse(String nombre);
     List<Candidato> findByApellidoContainingIgnoreCaseAndEliminadoFalse(String apellido);
     List<Candidato> findByNombreContainingIgnoreCaseAndApellidoContainingIgnoreCaseAndEliminadoFalse(String nombre, String apellido);
-    Optional<Candidato> findByidCandidatoAndEliminadoFalse(String id);
-    @Query("""
-        SELECT c FROM Candidato c
-        WHERE c.eliminado = false
-        AND (:nombre IS NULL OR LOWER(c.nombre) LIKE LOWER(CONCAT('%', :nombre, '%')))
-        AND (:apellido IS NULL OR LOWER(c.apellido) LIKE LOWER(CONCAT('%', :apellido, '%')))
-        AND (:numeroDocumento IS NULL OR c.numeroDocumento = :numeroDocumento)
-    """)
-    List<Candidato> buscarCandidatos(
-            @Param("nombre") String nombre,
-            @Param("apellido") String apellido,
-            @Param("numeroDocumento") String numeroDocumento
-    );
+    Optional<Candidato> findByIdPreguntaAndEliminadoFalse(String idCandidato);
 }

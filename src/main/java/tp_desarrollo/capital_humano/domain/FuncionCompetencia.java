@@ -23,7 +23,4 @@ public class FuncionCompetencia {
 
     @Column(name = "ponderacion")
     private BigDecimal ponderacion;
-
-    @Column(name = "puntaje_minimo")
-    private BigDecimal puntajeMinimo;
 }

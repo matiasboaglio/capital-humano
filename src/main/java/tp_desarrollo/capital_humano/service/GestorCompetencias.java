@@ -17,10 +17,11 @@ import tp_desarrollo.capital_humano.dto.CompetenciaDTO;
 import tp_desarrollo.capital_humano.dto.FuncionCompetenciaDTO;
 import tp_desarrollo.capital_humano.repository.CompetenciaDAO;
 import tp_desarrollo.capital_humano.repository.FuncionCompetenciaDAO;
+import tp_desarrollo.capital_humano.patrones.Observable;
 
 @Service 
 @RequiredArgsConstructor 
-public class GestorCompetencias {
+public class GestorCompetencias extends Observable {
 
     private final CompetenciaDAO competenciaDAO;
     private final FuncionCompetenciaDAO funcionCompetenciaDAO;

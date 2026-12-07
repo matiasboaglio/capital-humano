@@ -8,10 +8,11 @@ import lombok.RequiredArgsConstructor;
 import tp_desarrollo.capital_humano.domain.OpcionRespuesta;
 import tp_desarrollo.capital_humano.dto.OpcionRespuestaDTO;
 import tp_desarrollo.capital_humano.repository.OpcionRespuestaDAO;
+import tp_desarrollo.capital_humano.patrones.Observable;
 
 @Service 
 @RequiredArgsConstructor 
-public class GestorOpciones {
+public class GestorOpciones extends Observable {
 
     private final OpcionRespuestaDAO opRtaDAO;
 

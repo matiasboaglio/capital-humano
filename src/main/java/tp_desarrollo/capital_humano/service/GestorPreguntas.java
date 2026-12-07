@@ -11,10 +11,11 @@ import tp_desarrollo.capital_humano.domain.OpcionRespuesta;
 import tp_desarrollo.capital_humano.domain.Pregunta;
 import tp_desarrollo.capital_humano.dto.PreguntaDTO;
 import tp_desarrollo.capital_humano.repository.PreguntaDAO;
+import tp_desarrollo.capital_humano.patrones.Observable;
 
 @Service
 @RequiredArgsConstructor 
-public class GestorPreguntas {
+public class GestorPreguntas extends Observable {
 
     private final PreguntaDAO preguntaDAO;
     private final GestorOpciones gestorOpciones;

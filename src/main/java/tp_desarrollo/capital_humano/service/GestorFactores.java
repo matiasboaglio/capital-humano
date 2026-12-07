@@ -9,10 +9,11 @@ import tp_desarrollo.capital_humano.domain.Factor;
 import tp_desarrollo.capital_humano.domain.Pregunta;
 import tp_desarrollo.capital_humano.dto.FactorDTO;
 import tp_desarrollo.capital_humano.repository.FactorDAO;
+import tp_desarrollo.capital_humano.patrones.Observable;
 
 @Service 
 @RequiredArgsConstructor  
-public class GestorFactores {
+public class GestorFactores extends Observable {
 
     private final FactorDAO factorDAO;
     private final GestorCompetencias gestorCompetencias;

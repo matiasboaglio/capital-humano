@@ -18,10 +18,11 @@ import tp_desarrollo.capital_humano.repository.CuestionarioDAO;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import tp_desarrollo.capital_humano.patrones.Observable;
 
 @Service
 @RequiredArgsConstructor
-public class GestorCuestionarios {
+public class GestorCuestionarios extends Observable {
 
     @Autowired
     private final CuestionarioDAO cuestionarioDAO;
@@ -48,7 +49,7 @@ public class GestorCuestionarios {
         cuestionario.setCantidadAccesos(c.cantidadAccesos());
         cuestionario.setUltimoIngreso(c.ultimoIngreso());
         cuestionario.setIdEvaluacion(c.idEvaluacion());
-        cuestionario.setCandidato(gestorCandidatos.buscarPorId(c.idCandidato()));
+        cuestionario.setCandidato(gestorCandidatos.toEntity(gestorCandidatos.buscarPorId(c.idCandidato())));
         cuestionario.setFuncion(gestorFunciones.buscarPorId(c.idFuncion()));
         cuestionario.setEstado(c.estado());
         // ver si agregar Bloques y ResultadoEvaluacion

@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 public record RespuestaCandidatoDTO(
         String idCuestionario,
         Integer nroBloque,
-        PreguntaDTO pregunta,
+        String idPregunta,
         LocalDateTime fechaHoraRespuesta,
-        OpcionRespuestaDTO respuesta
+        String idOpcionRespuesta
 ) {}

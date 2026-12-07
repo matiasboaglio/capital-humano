@@ -1,8 +1,5 @@
 package tp_desarrollo.capital_humano.dto;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import tp_desarrollo.capital_humano.enums.TipoDocumento;
 import tp_desarrollo.capital_humano.enums.TipoGenero;
 

@@ -9,6 +9,8 @@ import java.util.Optional;
 @Repository
 public interface FactorDAO extends JpaRepository<Factor,String> {
     List<Factor> findByEliminadoFalse();
-    List<Factor> findByNombreContainingIgnoreCase(String nombre);
+    List<Factor> findByNombreContainingIgnoreCaseAndEliminadoFalse(String nombre);
+    List<Factor> FindByDescripcionContainingIgnoreCaseAndEliminadoFalse(String descripcion);
     Optional<Factor> findByIdFactorAndEliminadoFalse(String idFactor);
+    List<Factor> findByCompetencia_IdCompetenciaAndEliminadoFalseOrderByNroOrdenAsc(String idCompetencia);
 }

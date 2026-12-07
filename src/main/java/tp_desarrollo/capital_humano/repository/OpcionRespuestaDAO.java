@@ -9,6 +9,6 @@ import java.util.Optional;
 @Repository
 public interface OpcionRespuestaDAO extends JpaRepository<OpcionRespuesta, String> {
     List<OpcionRespuesta> findByEliminadoFalse();
-    List<OpcionRespuesta> findByNombreContainingIgnoreCase(String nombre);
+    List<OpcionRespuesta> findByNombreContainingIgnoreCaseAndEliminadoFalse(String nombre);
     Optional<OpcionRespuesta> findByIdOpcionRespuestaAndEliminadoFalse(String idOpcionRespuesta);
 }

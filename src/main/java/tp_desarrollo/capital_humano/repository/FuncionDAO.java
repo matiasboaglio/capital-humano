@@ -10,6 +10,8 @@ import java.util.Optional;
 @Repository
 public interface FuncionDAO extends JpaRepository<Funcion,String> {
     List<Funcion> findByEliminadoFalse();
-    List<Funcion> findByNombreContainingIgnoreCase(String nombre);
+    List<Funcion> findByNombreContainingIgnoreCaseAndEliminadoFalse(String nombre);
+    List<Funcion> findByDescripcionContainingIgnoreCaseAndEliminadoFalse(String descripcion);
+    List<Funcion> findByEmpresaContainingIgnoreCaseAndEliminadoFalse(String empresa);
     Optional<Funcion> findByIdFuncionAndEliminadoFalse(String idFuncion);
 }

@@ -23,6 +23,9 @@ public abstract class Competencia {
     @Column(name = "descripcion")
     private String descripcion;
 
+    @Column (name = "eliminado", nullable = false)
+    private boolean eliminado;
+
     @OneToMany(mappedBy = "competencia", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Factor> factores = new HashSet<>();
 

@@ -1,5 +1,6 @@
 package tp_desarrollo.capital_humano.service;
 
+import tp_desarrollo.capital_humano.patrones.Observable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -8,7 +9,7 @@ import tp_desarrollo.capital_humano.repository.FuncionDAO;
 
 @Service 
 @RequiredArgsConstructor 
-public class GestorFunciones {
+public class GestorFunciones extends Observable {
 
     private final FuncionDAO funcionDAO;
 
@@ -19,4 +20,5 @@ public class GestorFunciones {
                 "No existe la función: " + idFuncion
             ));
     }
+    
 }

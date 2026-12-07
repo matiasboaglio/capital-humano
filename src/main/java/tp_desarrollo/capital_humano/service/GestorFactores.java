@@ -53,7 +53,7 @@ public class GestorFactores {
     }
 
     @Transactional(readOnly = true)
-    public Factor buscarPorId(String idFactor) {
+    public Factor buscarPorId(String idFactor) throws IllegalArgumentException {
         return factorDAO.findByIdFactorAndEliminadoFalse(idFactor)
             .orElseThrow(() -> new IllegalArgumentException(
                 "No existe el factor: " + idFactor

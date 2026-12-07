@@ -143,7 +143,7 @@ public class GestorCompetencias {
     }
     
     @Transactional
-    public FuncionCompetencia guardaFuncionCompetencia(FuncionCompetenciaDTO fcdto) {
+    public FuncionCompetencia guardaFuncionCompetencia(FuncionCompetenciaDTO fcdto) throws IllegalArgumentException {
 
         Competencia competencia = buscarPorId(fcdto.idCompetencia());
         FuncionCompetencia fc = toEntityFuncionCompetencia(fcdto, competencia);
@@ -161,12 +161,12 @@ public class GestorCompetencias {
     }
 
     @Transactional(readOnly = true)
-    public CompetenciaDTO buscarCompetenciaDTO(String idCompetencia) {
+    public CompetenciaDTO buscarCompetenciaDTO(String idCompetencia) throws IllegalArgumentException {
         return toDTO(buscarPorId(idCompetencia));
     }
 
     @Transactional(readOnly = true)
-    public Competencia buscarPorId(String idCompetencia) {
+    public Competencia buscarPorId(String idCompetencia) throws IllegalArgumentException {
         return competenciaDAO.findByIdCompetenciaAndEliminadoFalse(idCompetencia)
             .orElseThrow(() -> new IllegalArgumentException(
                 "No existe la competencia: " + idCompetencia

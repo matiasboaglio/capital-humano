@@ -77,7 +77,6 @@ CREATE TABLE funcion_competencia (
     id_funcion VARCHAR(255) NOT NULL REFERENCES funcion(id_funcion),
     id_competencia VARCHAR(255) NOT NULL REFERENCES competencia(id_competencia),
     ponderacion NUMERIC,
-    puntaje_minimo NUMERIC,
     PRIMARY KEY (id_funcion, id_competencia)
 );
 

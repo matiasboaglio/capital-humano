@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 public record ResultadoCuestionarioDTO(
-        CuestionarioDTO cuestionario,
+        String idCuestionario,
         BigDecimal puntajeObtenido,
         BigDecimal puntajeRequerido,
         LocalDateTime fechaHoraCalculo

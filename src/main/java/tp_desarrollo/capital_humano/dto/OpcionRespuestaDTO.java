@@ -7,6 +7,5 @@ public record OpcionRespuestaDTO(
     String nombre,
     String descripcion,
     BigDecimal puntaje,
-    int orden,
-    boolean eliminado
+    Integer orden
 ) {}

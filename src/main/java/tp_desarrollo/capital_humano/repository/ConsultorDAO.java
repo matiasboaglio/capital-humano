@@ -9,6 +9,5 @@ import java.util.Optional;
 @Repository
 public interface ConsultorDAO extends JpaRepository<Consultor,String> {
     List<Consultor> findByEliminadoFalse();
-    List<Consultor> findByNombreContainingIgnoreCase(String nombre);
     Optional<Consultor> findByIdConsultorAndEliminadoFalse(String idConsultor);
 }

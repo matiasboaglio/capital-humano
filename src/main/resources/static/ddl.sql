@@ -23,7 +23,8 @@ CREATE TABLE consultor (
 CREATE TABLE competencia (
     id_competencia VARCHAR(255) PRIMARY KEY,
     nombre VARCHAR(255),
-    descripcion VARCHAR(255)
+    descripcion VARCHAR(255),
+    eliminado BOOLEAN NOT NULL
 );
 
 CREATE TABLE competencia_actitudinal (

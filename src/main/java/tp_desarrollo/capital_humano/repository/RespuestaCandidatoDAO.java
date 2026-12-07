@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface RespuestaCandidatoDAO extends JpaRepository<RespuestaCandidato, RespuestaCandidatoId> {
-    List<RespuestaCandidato> findByEliminadoFalse();
-    List<RespuestaCandidato> findByNombreContainingIgnoreCase(String nombre);
-    Optional<RespuestaCandidato> findByIdPreguntaAndEliminadoFalse(String idRespuestaCandidato);
+    List<RespuestaCandidato> findByIdCuestionario(String idCuestionario);
+    List<RespuestaCandidato> findByIdCuestionarioAndNroBloque(String idCuestionario, Integer nroBloque);
+    Optional<RespuestaCandidato> findByIdCuestionarioAndNroBloqueAndPregunta_IdPregunta(String idCuestionario, Integer nroBloque, String idPregunta);
 }

@@ -10,6 +10,7 @@ import java.util.Optional;
 @Repository
 public interface CompetenciaDAO extends JpaRepository<Competencia,String> {
     List<Competencia> findByEliminadoFalse();
-    List<Competencia> findByNombreContainingIgnoreCase(String nombre);
+    List<Competencia> findByNombreContainingIgnoreCaseAndEliminadoFalse(String nombre);
+    List<Competencia> findByDescripcionContainingIgnoreCaseAndEliminadoFalse(String descripcion);
     Optional<Competencia> findByIdCompetenciaAndEliminadoFalse(String idCompetencia);
 }

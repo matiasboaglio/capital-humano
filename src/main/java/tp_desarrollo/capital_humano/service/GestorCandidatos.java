@@ -9,10 +9,13 @@ import tp_desarrollo.capital_humano.domain.Candidato;
 import tp_desarrollo.capital_humano.domain.Cuestionario;
 import tp_desarrollo.capital_humano.dto.*;
 import tp_desarrollo.capital_humano.exception.CandidatoNotFoundException;
+import tp_desarrollo.capital_humano.exception.CandidatoVacioException;
+import tp_desarrollo.capital_humano.exception.CandidatosConActivosoEnprocesoException;
 import tp_desarrollo.capital_humano.repository.CandidatoDAO;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 @Service
@@ -85,7 +88,7 @@ public class GestorCandidatos {
         return toDTO(candidato);
     }
 
-
+    @Transactional
     public Set<CandidatoResumenDTO> buscarCandidatos(FiltroBusquedaCandidatoDTO filtro) {
 
         if ((filtro.nombre() == null || filtro.nombre().isBlank()) &&
@@ -109,5 +112,41 @@ public class GestorCandidatos {
 
         return resultado;
     }
+
+    public void validarCandidatos(Set<CandidatoDTO> candidatos) {
+
+        if (candidatos == null || candidatos.isEmpty()) {
+            throw new CandidatoVacioException("Debe seleccionar uno o más candidatos");
+        }
+
+        Set<String> candidatosBloqueados = new HashSet<>();
+
+        for (CandidatoDTO candidatoDTO : candidatos) {
+
+            String id = candidatoDTO.idCandidato();
+
+            Candidato candidato = candidatoDAO.findByidCandidatoAndEliminadoFalse(id)
+                    .orElseThrow(() -> new CandidatoNotFoundException("No se encontró el candidato: " + id));
+
+            Optional<CuestionarioDTO> cuestionario =gestorCuestionarios.buscarActivoOEnProceso(
+                            candidato.getTipoDocumento(),
+                            candidato.getNumeroDocumento()
+                    );
+
+            if (cuestionario.isPresent()) {
+                candidatosBloqueados.add(
+                        candidato.getApellido() + " " + candidato.getNombre()
+                );
+            }
+        }
+
+        if (!candidatosBloqueados.isEmpty()) {
+            throw new CandidatosConActivosoEnprocesoException("Los siguientes candidatos tienen cuestionarios activos o en proceso: "
+                            + String.join(", ", candidatosBloqueados)
+            );
+        }
+    }
+
+
 
 }

@@ -11,6 +11,6 @@ public record PreguntaDTO(
     String idCompetencia,
     String nombreCompetencia,
     String idFactor,
-    String nombreFactor
+    String nombreFactor,
     Set<OpcionRespuestaDTO> opcionesRespuesta
 ) {}

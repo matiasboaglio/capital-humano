@@ -1,7 +1,5 @@
 package tp_desarrollo.capital_humano.dto;
 
-import org.springframework.expression.spel.ast.BooleanLiteral;
-
 public record FactorDTO(
         String idFactor,
         String nombre,
@@ -10,5 +8,4 @@ public record FactorDTO(
         boolean eliminado,
         String idCompetencia,
         String nombreCompetencia
-) {
-}
+) {}

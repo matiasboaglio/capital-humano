@@ -137,9 +137,7 @@ public class GestorCompetencias {
     public FuncionCompetenciaDTO toDTOFuncionCompetencia(FuncionCompetencia fc) {
         return new FuncionCompetenciaDTO(
             fc.getFuncion().getIdFuncion(),
-            fc.getFuncion().getNombre(),
             fc.getCompetencia().getIdCompetencia(),
-            fc.getCompetencia().getNombre(),
             fc.getPonderacion()
         );
     }

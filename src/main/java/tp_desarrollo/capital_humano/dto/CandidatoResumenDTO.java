@@ -1,9 +1,11 @@
 package tp_desarrollo.capital_humano.dto;
 
+import tp_desarrollo.capital_humano.enums.TipoDocumento;
+
 public record CandidatoResumenDTO(
         String idCandidato,
         String apellido,
         String nombre,
-        String tipoDocumento,
-        String numeroDNI
+        TipoDocumento tipoDocumento,
+        String numerDocumento
 ) {}

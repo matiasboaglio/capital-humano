@@ -20,7 +20,7 @@ public class GestorPreguntas {
     private final GestorOpciones gestorOpciones;
     private final GestorFactores gestorFactores;
 
-    public Pregunta toEntity(PreguntaDTO dto) {
+    public Pregunta toEntity(PreguntaDTO dto) throws IllegalArgumentException {
         Pregunta pregunta = new Pregunta();
 
         pregunta.setNombre(dto.nombre());
@@ -67,7 +67,7 @@ public class GestorPreguntas {
     }
 
     @Transactional(readOnly = true)
-    public Pregunta buscarPorId(String idPregunta) {
+    public Pregunta buscarPorId(String idPregunta) throws IllegalArgumentException {
         return preguntaDAO.findByIdPreguntaAndEliminadoFalse(idPregunta)
             .orElseThrow(() -> new IllegalArgumentException("No existe la pregunta: " + idPregunta));
     }
@@ -88,7 +88,7 @@ public class GestorPreguntas {
     }
 
     @Transactional
-    public void eliminarPregunta(String idPregunta) {
+    public void eliminarPregunta(String idPregunta) throws IllegalArgumentException {
 
         int registrosAfectados = preguntaDAO.eliminarLogicamente(idPregunta);
 

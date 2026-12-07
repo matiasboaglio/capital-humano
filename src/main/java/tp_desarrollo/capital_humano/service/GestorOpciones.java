@@ -42,7 +42,7 @@ public class GestorOpciones {
     }
 
     @Transactional(readOnly = true)
-    public OpcionRespuesta buscarPorId(String idOpRta) {
+    public OpcionRespuesta buscarPorId(String idOpRta) throws IllegalArgumentException {
         return opRtaDAO.findByIdOpcionRespuestaAndEliminadoFalse(idOpRta)
             .orElseThrow(() -> new IllegalArgumentException(
                 "No existe la opción de respuesta: " + idOpRta
@@ -55,7 +55,7 @@ public class GestorOpciones {
     }
 
     @Transactional
-    public OpcionRespuesta buscarDisponiblePorId(String idOpRta) {
+    public OpcionRespuesta buscarDisponiblePorId(String idOpRta) throws IllegalArgumentException {
         return opRtaDAO.buscarDisponiblePorId(idOpRta)
             .orElseThrow(() -> new IllegalArgumentException(
                 "La opción no existe o no está disponible: " + idOpRta));

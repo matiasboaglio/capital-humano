@@ -13,7 +13,7 @@ public class GestorFunciones {
     private final FuncionDAO funcionDAO;
 
     @Transactional(readOnly = true)
-    public Funcion buscarPorId(String idFuncion) {
+    public Funcion buscarPorId(String idFuncion) throws IllegalArgumentException {
         return funcionDAO.findByIdFuncionAndEliminadoFalse(idFuncion)
             .orElseThrow(() -> new IllegalArgumentException(
                 "No existe la función: " + idFuncion

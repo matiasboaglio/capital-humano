@@ -7,10 +7,6 @@ public record PreguntaDTO(
     String nombre,
     String enunciado,
     String descripcion,
-    boolean eliminado,
-    String idCompetencia,
-    String nombreCompetencia,
     String idFactor,
-    String nombreFactor,
-    Set<OpcionRespuestaDTO> opcionesRespuesta
+    Set<String> idOpcionesRespuesta
 ) {}

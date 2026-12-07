@@ -71,7 +71,7 @@ CREATE TABLE opcion_respuesta (
     puntaje NUMERIC,
     orden INTEGER,
     eliminado BOOLEAN NOT NULL,
-    id_pregunta VARCHAR(255) NOT NULL REFERENCES pregunta(id_pregunta)
+    id_pregunta VARCHAR(255) REFERENCES pregunta(id_pregunta)
 );
 
 CREATE TABLE funcion_competencia (

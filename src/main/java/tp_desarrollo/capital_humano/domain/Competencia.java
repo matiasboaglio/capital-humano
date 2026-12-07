@@ -26,9 +26,9 @@ public abstract class Competencia {
     @Column (name = "eliminado", nullable = false)
     private boolean eliminado;
 
-    @OneToMany(mappedBy = "competencia", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "competencia", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private Set<Factor> factores = new HashSet<>();
 
-    @OneToMany(mappedBy = "competencia")
+    @OneToMany(mappedBy = "competencia", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private Set<FuncionCompetencia> funciones = new HashSet<>();
 }

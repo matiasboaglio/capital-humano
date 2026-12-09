@@ -35,6 +35,6 @@ public class Pregunta {
     private Factor factor;
 
     @OneToMany(fetch = FetchType.LAZY)
-    @JoinColumn(name = "id_pregunta", nullable = false)
+    @JoinColumn(name = "id_pregunta", nullable = true)
     private Set<OpcionRespuesta> opcionesRespuesta = new HashSet<>();
 }

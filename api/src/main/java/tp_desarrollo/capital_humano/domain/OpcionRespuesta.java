@@ -32,4 +32,7 @@ public class OpcionRespuesta {
     
     @Column (name = "eliminado")
     private boolean eliminado;
+
+    @Column(name = "descripcion_grupo")
+    private String descripcionGrupo;
 }

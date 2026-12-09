@@ -1,16 +1,13 @@
 package tp_desarrollo.capital_humano.patrones;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public abstract class Observable {
 
-    private final List<Observer> observers = new ArrayList<>();
+    private final CopyOnWriteArrayList<Observer> observers = new CopyOnWriteArrayList<>();
 
     public void addObserver(Observer o) {
-        if (!observers.contains(o)) {
-            observers.add(o);
-        }
+        observers.addIfAbsent(java.util.Objects.requireNonNull(o));
     }
 
     public boolean removeObserver(Observer o) {

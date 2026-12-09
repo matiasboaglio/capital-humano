@@ -31,4 +31,21 @@ public class RespuestaCandidato {
     @ManyToOne(fetch = FetchType.LAZY, optional = true)
     @JoinColumn(name = "id_opcion_respuesta", nullable = true)
     private OpcionRespuesta respuesta;
+
+    @Column(name = "orden_pregunta", nullable = false)
+    private int ordenPregunta;
+    @Column(name = "enunciado_modelo", columnDefinition = "TEXT")
+    private String enunciadoModelo;
+    @Column(name = "opciones_modelo", columnDefinition = "TEXT")
+    private String opcionesModelo;
+    @Column(name = "id_factor_modelo")
+    private String idFactorModelo;
+    @Column(name = "id_competencia_modelo")
+    private String idCompetenciaModelo;
+    @Column(name = "minimo_modelo")
+    private java.math.BigDecimal minimoModelo;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumns({@JoinColumn(name = "id_cuestionario", referencedColumnName = "id_cuestionario", insertable = false, updatable = false), @JoinColumn(name = "nro_bloque", referencedColumnName = "nro_bloque", insertable = false, updatable = false)})
+    private BloqueCuestionario bloque;
 }

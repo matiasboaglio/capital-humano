@@ -16,17 +16,23 @@ public class ExportacionCSV implements EstrategiaExportacion {
     public void exportar(List<String> encabezados, List<String[]> filas, String ruta) {
         try (BufferedWriter writer = new BufferedWriter(new FileWriter(ruta, StandardCharsets.UTF_8))) {
             if (encabezados != null && !encabezados.isEmpty()) {
-                writer.write(String.join(SEPARADOR, encabezados));
+                writer.write(encabezados.stream().map(this::celda).collect(java.util.stream.Collectors.joining(SEPARADOR)));
                 writer.newLine();
             }
             if (filas != null) {
                 for (String[] fila : filas) {
-                    writer.write(String.join(SEPARADOR, fila));
+                    writer.write(java.util.Arrays.stream(fila).map(this::celda).collect(java.util.stream.Collectors.joining(SEPARADOR)));
                     writer.newLine();
                 }
             }
         } catch (IOException e) {
             throw new RuntimeException("Error al exportar el archivo CSV en: " + ruta, e);
         }
+    }
+
+    private String celda(String s) {
+        if (s == null) return "";
+        if (s.matches("^[=+@\\-].*")) s = "'" + s;
+        return "\"" + s.replace("\"", "\"\"") + "\"";
     }
 }

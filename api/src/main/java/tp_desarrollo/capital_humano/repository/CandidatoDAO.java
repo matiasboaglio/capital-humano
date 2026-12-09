@@ -27,4 +27,6 @@ public interface CandidatoDAO extends JpaRepository<Candidato, String> {
             @Param("apellido") String apellido,
             @Param("nroCandidato") String nroCandidato
     );
+
+    Optional<Candidato> findByNroCandidato(String nroCandidato);
 }

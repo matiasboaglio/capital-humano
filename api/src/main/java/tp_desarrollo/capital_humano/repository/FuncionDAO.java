@@ -14,4 +14,6 @@ public interface FuncionDAO extends JpaRepository<Funcion,String> {
     List<Funcion> findByDescripcionContainingIgnoreCaseAndEliminadoFalse(String descripcion);
     List<Funcion> findByEmpresaContainingIgnoreCaseAndEliminadoFalse(String empresa);
     Optional<Funcion> findByIdFuncionAndEliminadoFalse(String idFuncion);
+    boolean existsByCodigoIgnoreCase(String codigo);
+    boolean existsByNombreIgnoreCase(String nombre);
 }

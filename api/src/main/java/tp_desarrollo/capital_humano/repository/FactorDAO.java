@@ -13,4 +13,6 @@ public interface FactorDAO extends JpaRepository<Factor,String> {
     List<Factor> findByDescripcionContainingIgnoreCaseAndEliminadoFalse(String descripcion);
     Optional<Factor> findByIdFactorAndEliminadoFalse(String idFactor);
     List<Factor> findByCompetencia_IdCompetenciaAndEliminadoFalseOrderByNroOrdenAsc(String idCompetencia);
+    boolean existsByCodigoIgnoreCase(String codigo);
+    boolean existsByNombreIgnoreCase(String nombre);
 }

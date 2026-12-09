@@ -16,6 +16,9 @@ public class Factor {
     @Column (name = "id_factor")
     private String idFactor;
 
+    @Column(name = "codigo", nullable = false, unique = true)
+    private String codigo;
+
     @Column (name = "nombre")
     private String nombre;
 

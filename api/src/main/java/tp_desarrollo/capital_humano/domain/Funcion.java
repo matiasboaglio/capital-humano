@@ -17,6 +17,9 @@ public class Funcion {
     @Column(name = "id_funcion")
     private String idFuncion;
 
+    @Column(name = "codigo", nullable = false, unique = true)
+    private String codigo;
+
     @Column (name = "nombre", nullable = false)
     private String nombre;
 
@@ -32,6 +35,6 @@ public class Funcion {
     @Column (name = "eliminado", nullable = false)
     private boolean eliminado;
 
-    @OneToMany(mappedBy = "funcion", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "funcion", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private Set<FuncionCompetencia> competencias = new HashSet<>();
 }

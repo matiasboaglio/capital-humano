@@ -1,0 +1,4 @@
+Nro candidato;Apellido;Nombre;Nro documento;Tipo documento;Fecha de nacimiento;Género;Nacionalidad;Email;Escolaridad;Eliminado
+EXT001;PEREZ;ANA;40111222;DNI;2000-01-01;M;ARGENTINA;demo1@example.invalid;UNIVERSITARIO;False
+EXT007;MARTINEZ;MORA;40777888;DNI;2001-02-02;M;ARGENTINA;mora@example.invalid;TERCIARIO;False
+EXT006;SOSA;LEO;40666777;DNI;2000-01-01;H;ARGENTINA;demo6@example.invalid;UNIVERSITARIO;True

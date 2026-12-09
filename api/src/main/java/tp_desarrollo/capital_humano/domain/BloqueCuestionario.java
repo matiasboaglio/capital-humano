@@ -28,21 +28,7 @@ public class BloqueCuestionario {
     @Column(name = "fecha_completado")
     private LocalDateTime fechaCompletado;
 
-    @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
-    @JoinColumns({
-        @JoinColumn(
-            name = "id_cuestionario",
-            referencedColumnName = "id_cuestionario",
-            insertable = false,
-            updatable = false
-        ),
-        @JoinColumn(
-            name = "nro_bloque",
-            referencedColumnName = "nro_bloque",
-            insertable = false,
-            updatable = false
-        )
-    })
+    @OneToMany(mappedBy = "bloque")
     private Set<RespuestaCandidato> respuestaCandidatos =
-        new HashSet<>();
+            new HashSet<>();
 }

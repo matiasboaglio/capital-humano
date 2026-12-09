@@ -12,11 +12,15 @@ import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
-@Entity 
+@Entity
 @Table (name = "resultado_cuestionario")
-@Getter @Setter 
+@Getter @Setter
 public class ResultadoCuestionario {
-    @Id 
+    @Id
+    @Column(name = "id_cuestionario")
+    private String idCuestionario;
+
+    @jakarta.persistence.MapsId
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "id_cuestionario", nullable = false)
     private Cuestionario cuestionario;
@@ -29,4 +33,9 @@ public class ResultadoCuestionario {
 
     @Column (name = "fecha_calculo")
     private LocalDateTime fechaHoraCalculo;
+
+    @Column(name = "cumple_minimos", nullable = false)
+    private boolean cumpleMinimos;
+    @Column(name = "detalle_puntajes", columnDefinition = "TEXT")
+    private String detallePuntajes;
 }

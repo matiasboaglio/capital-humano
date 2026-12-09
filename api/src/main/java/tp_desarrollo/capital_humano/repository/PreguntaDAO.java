@@ -32,4 +32,7 @@ public interface PreguntaDAO extends JpaRepository<Pregunta, String> {
         AND p.eliminado = false
         """)
     int eliminarLogicamente(@Param("idPregunta") String idPregunta);
+
+    @Query("SELECT COUNT(r) > 0 FROM RespuestaCandidato r WHERE r.pregunta.idPregunta = :id")
+    boolean estaEnCuestionario(@Param("id") String id);
 }

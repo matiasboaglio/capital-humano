@@ -27,4 +27,6 @@ public interface OpcionRespuestaDAO extends JpaRepository<OpcionRespuesta, Strin
         FOR UPDATE
         """, nativeQuery = true)
     Optional<OpcionRespuesta> buscarDisponiblePorId(@Param("id") String id);
+
+    boolean existsByNombreIgnoreCase(String nombre);
 }

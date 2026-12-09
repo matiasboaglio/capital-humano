@@ -1,102 +1,73 @@
 package tp_desarrollo.capital_humano.service;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import tp_desarrollo.capital_humano.domain.Cuestionario;
-import tp_desarrollo.capital_humano.dto.CredencialesCandidatoDTO;
-import tp_desarrollo.capital_humano.dto.CredencialesConsultorDTO;
-import tp_desarrollo.capital_humano.dto.CuestionarioDTO;
+import tp_desarrollo.capital_humano.dto.*;
 import tp_desarrollo.capital_humano.enums.TipoDocumento;
 import tp_desarrollo.capital_humano.repository.ConsultorDAO;
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-import java.util.HexFormat;
-import java.util.Optional;
+import java.util.*;
+import javax.naming.Context;
+import javax.naming.directory.InitialDirContext;
 
-@Service
-@RequiredArgsConstructor
+@Service @RequiredArgsConstructor
 public class GestorAcceso {
-
-    @Autowired
     private final ConsultorDAO consultorDAO;
-
-    @Autowired
     private final GestorCuestionarios gestorCuestionarios;
-
-    // Firma exacta del diagrama: +autenticar(String usuario, String password): bool
+    @Value("${app.ldap.url:}") private String ldapUrl = "";
+    @Value("${app.ldap.dn:}") private String ldapDn = "";
     @Transactional(readOnly = true)
     public boolean autenticar(String usuario, String password) {
-        if (usuario == null || password == null) {
-            return false;
-        }
-
-        // Regla especial CU001: usuario en MAYÚSCULAS, máx. 15 caracteres usuario y 20 caracteres clave
-        String idNormalizado = usuario.trim().toUpperCase();
-        if (idNormalizado.isEmpty() || idNormalizado.length() > 15 || password.isEmpty() || password.length() > 20) {
-            return false;
-        }
-
-        return consultorDAO.findById(idNormalizado)
-                .map(consultor -> consultor.getContrasena().equals(sha(password)))
-                .orElse(false);
+        if (usuario == null || password == null) return false;
+        String id = usuario.trim().toUpperCase(Locale.ROOT);
+        if (id.isEmpty() || id.length() > 15 || password.isEmpty() || password.length() > 20 || !id.matches("[A-Z0-9._-]+")) return false;
+        var consultor = consultorDAO.findById(id);
+        if (consultor.isEmpty()) return false;
+        if (!ldapUrl.isBlank()) return autenticarLDAP(id, password);
+        return verificarLocal(consultor.get().getContrasena(), password);
     }
-
-    // Sobrecarga para el record CredencialesConsultorDTO (Flujo Principal CU001)
     @Transactional(readOnly = true)
-    public boolean autenticar(CredencialesConsultorDTO dto) {
-        if (dto == null) {
-            return false;
-        }
-        return autenticar(dto.nombreUsuario(), dto.contrasena());
+    public boolean autenticar(CredencialesConsultorDTO dto) { return dto != null && autenticar(dto.nombreUsuario(), dto.contrasena()); }
+    private boolean autenticarLDAP(String usuario, String clave) {
+        if (!ldapUrl.startsWith("ldaps://") || ldapDn.isBlank()) return false;
+        Hashtable<String,String> env = new Hashtable<>();
+        env.put(Context.INITIAL_CONTEXT_FACTORY, "com.sun.jndi.ldap.LdapCtxFactory"); env.put(Context.PROVIDER_URL, ldapUrl);
+        env.put(Context.SECURITY_AUTHENTICATION, "simple"); env.put(Context.SECURITY_PRINCIPAL, ldapDn.replace("{usuario}", usuario)); env.put(Context.SECURITY_CREDENTIALS, clave);
+        env.put("com.sun.jndi.ldap.connect.timeout", "5000"); env.put("com.sun.jndi.ldap.read.timeout", "5000");
+        try { var ctx = new InitialDirContext(env); ctx.close(); return true; } catch (javax.naming.NamingException e) { return false; }
     }
-
-    // Flujo Alternativo 3.A del CU001 (Candidato)
-    @Transactional(readOnly = true)
-    public Optional<CuestionarioDTO> autenticar(CredencialesCandidatoDTO dto) {
-        if (dto == null || dto.tipoDocumento() == null || dto.numeroDocumento() == null || dto.clave() == null) {
-            return Optional.empty();
-        }
-
-        TipoDocumento tipoDoc;
-        try {
-            tipoDoc = TipoDocumento.valueOf(dto.tipoDocumento().trim().toUpperCase());
-        } catch (IllegalArgumentException e) {
-            return Optional.empty();
-        }
-
-        String nroDoc = dto.numeroDocumento().trim();
-        String clave = dto.clave().trim();
-
-        if (nroDoc.isEmpty() || clave.isEmpty()) {
-            return Optional.empty();
-        }
-
-        // Delega en GestorCuestionarios y verifica que la clave corresponda a ese cuestionario activo/en proceso
-        return gestorCuestionarios.buscarActivoOEnProceso(tipoDoc, nroDoc)
-                .filter(c -> c.claveCuestionario() != null && c.claveCuestionario().equals(clave));
-    }
-
-    // Firma exacta del diagrama: +bloquear(Cuestionario q): void
     @Transactional
-    public void bloquear(Cuestionario q) {
-        if (q != null) {
-            q.getEstado().expirar(q);
-            gestorCuestionarios.guardar(gestorCuestionarios.toDTO(q));
-        }
+    public Optional<String> autenticar(CredencialesCandidatoDTO dto) {
+        if (dto == null || dto.tipoDocumento() == null || dto.numeroDocumento() == null || dto.clave() == null) return Optional.empty();
+        TipoDocumento tipo;
+        try { tipo = TipoDocumento.valueOf(dto.tipoDocumento().trim().toUpperCase(Locale.ROOT)); } catch (IllegalArgumentException e) { return Optional.empty(); }
+        if (dto.numeroDocumento().isBlank() || !dto.clave().matches("[A-Za-z0-9]{8}")) return Optional.empty();
+        return gestorCuestionarios.autenticar(tipo, dto.numeroDocumento().trim(), dto.clave().trim());
+    }
+    public String sha(String s) {
+        try { return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8))); }
+        catch (java.security.NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
     }
 
-    // Firma exacta del diagrama: +sha(String s): String
-    public String sha(String s) {
+    private boolean verificarLocal(String almacenada, String clave) {
+        if (almacenada == null || !almacenada.startsWith("pbkdf2$")) return false;
         try {
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-            byte[] hash = md.digest(s.getBytes(StandardCharsets.UTF_8));
-            return HexFormat.of().formatHex(hash);
-        } catch (NoSuchAlgorithmException e) {
-            throw new RuntimeException("Error al generar hash SHA-256", e);
-        }
+            String[] partes = almacenada.split("\\$", -1);
+            int iteraciones = Integer.parseInt(partes[1]);
+            if (iteraciones < 100000 || iteraciones > 1000000) return false;
+            var spec = new javax.crypto.spec.PBEKeySpec(clave.toCharArray(), Base64.getDecoder().decode(partes[2]), iteraciones, 256);
+            try {
+                byte[] calculada = javax.crypto.SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
+                return MessageDigest.isEqual(calculada, Base64.getDecoder().decode(partes[3]));
+            } finally { spec.clearPassword(); }
+        } catch (RuntimeException | java.security.GeneralSecurityException e) { return false; }
+    }
+
+    @Transactional(readOnly = true)
+    public tp_desarrollo.capital_humano.domain.Consultor buscarConsultor(String id) {
+        return consultorDAO.findById(id).orElseThrow(() -> new IllegalArgumentException("Consultor inexistente"));
     }
 }

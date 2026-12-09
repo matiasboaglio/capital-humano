@@ -4,7 +4,7 @@ UPDATE candidato SET nro_candidato=id_candidato WHERE nro_candidato IS NULL;
 ALTER TABLE candidato ALTER COLUMN nro_candidato SET NOT NULL;
 CREATE UNIQUE INDEX IF NOT EXISTS candidato_nro_externo ON candidato(nro_candidato);
 ALTER TABLE candidato DROP CONSTRAINT IF EXISTS candidato_genero_check;
-ALTER TABLE candidato ADD CONSTRAINT candidato_genero_check CHECK (genero IN ('H','M','F','X'));
+ALTER TABLE candidato ADD CONSTRAINT candidato_genero_check CHECK (genero IN ('H','M'));
 ALTER TABLE competencia ADD COLUMN IF NOT EXISTS codigo varchar(255);
 UPDATE competencia SET codigo=id_competencia WHERE codigo IS NULL;
 ALTER TABLE competencia ALTER COLUMN codigo SET NOT NULL;

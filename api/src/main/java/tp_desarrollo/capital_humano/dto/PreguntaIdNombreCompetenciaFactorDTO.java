@@ -1,6 +1,6 @@
 package tp_desarrollo.capital_humano.dto;
 
-public record PreguntaIdNombreCompetenciaFactor(
+public record PreguntaIdNombreCompetenciaFactorDTO(
         String idPregunta,
         String nombreCompetencia,
         String nombreFactor,

@@ -1,5 +1,6 @@
 package tp_desarrollo.capital_humano.dto;
 
-public record FiltroBusquedaOpcionRespuestaDTO(
+
+public record OpcionRespuestaNombreDTO(
         String nombre
 ) {}

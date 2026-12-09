@@ -133,18 +133,9 @@ public class GestorCuestionarios extends Observable {
     }
 
     @Transactional
-    public boolean guardar(CuestionarioDTO c) {
-        Optional<Candidato> candidato = gestorCandidatos.buscarPorId(c.idCandidato());
-        Optional<Funcion> funcion = gestorFunciones.buscarPorId(c.idFuncion());
-
-        if (candidato.isEmpty() || funcion.isEmpty()) {
-            return false;
-        }
-
+    public void guardar(CuestionarioDTO c) {
         cuestionarioDAO.save(toEntity(c));
-        return true;
-    }
-    //Ver para que es este metodo y si lo vamos a hacer xd
+    }  //Ver para que es este metodo y si lo vamos a hacer xd
 
     @Transactional(readOnly = true)
     public BloqueCuestionarioDTO obtenerBloqueActual(String clave) throws CuestionarioNotFoundException {

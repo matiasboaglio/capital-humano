@@ -173,4 +173,15 @@ public class GestorCompetencias extends Observable {
                 "No existe la competencia: " + idCompetencia
             ));
     }
+
+    @Transactional(readOnly = true)
+    public java.util.List<CompetenciaDTO> listar() {
+        return competenciaDAO.findByEliminadoFalse().stream().map(this::toDTO).toList();
+    }
+
+    @Transactional
+    public CompetenciaDTO alta(CompetenciaDTO dto) {
+        return toDTO(guardarCompetencia(dto));
+    }
+
 }

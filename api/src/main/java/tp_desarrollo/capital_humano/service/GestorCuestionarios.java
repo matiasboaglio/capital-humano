@@ -1,169 +1,638 @@
 package tp_desarrollo.capital_humano.service;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.Comparator;
+import java.time.*;
+import java.util.*;
+import java.security.SecureRandom;
+import java.math.BigDecimal;
+import java.util.stream.Collectors;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
 import tp_desarrollo.capital_humano.domain.*;
-import tp_desarrollo.capital_humano.dto.BloqueCuestionarioDTO;
-import tp_desarrollo.capital_humano.dto.CuestionarioDTO;
-import tp_desarrollo.capital_humano.dto.RespuestaCandidatoDTO;
+import tp_desarrollo.capital_humano.dto.*;
 import tp_desarrollo.capital_humano.enums.TipoDocumento;
-import tp_desarrollo.capital_humano.exception.CuestionarioNotFoundException;
-import tp_desarrollo.capital_humano.exception.CuestionarioVencidoException;
-import tp_desarrollo.capital_humano.repository.CuestionarioDAO;
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
+import tp_desarrollo.capital_humano.repository.*;
 import tp_desarrollo.capital_humano.patrones.Observable;
 
 @Service
 @RequiredArgsConstructor
 public class GestorCuestionarios extends Observable {
 
-    @Autowired
     private final CuestionarioDAO cuestionarioDAO;
-
-    @Autowired
+    private final BloqueCuestionarioDAO bloqueCuestionarioDAO;
+    private final RespuestaCandidatoDAO respuestaCandidatoDAO;
     private final GestorResultadosCuestionario gestorResultadosCuestionario;
-
-    @Autowired
     private final GestorCandidatos gestorCandidatos;
-
-    @Autowired
     private final GestorFunciones gestorFunciones;
+    private final GestorOpciones gestorOpciones;
 
-    public Cuestionario toEntity(CuestionarioDTO c){
-        Cuestionario cuestionario = new Cuestionario();
-        cuestionario.setClaveCuestionario(c.claveCuestionario());
-        cuestionario.setPreguntasPorBloque(c.preguntasPorBloque());
-        cuestionario.setPreguntasPorFactor(c.preguntasPorFactor());
-        cuestionario.setTiempoLimite(c.tiempoLimite());
-        cuestionario.setFechaInicio(c.fechaInicio());
-        cuestionario.setHoraInicio(c.horaInicio());
-        cuestionario.setFechaFin(c.fechaFin());
-        cuestionario.setFechaEstado(c.fechaEstado());
-        cuestionario.setCantidadAccesos(c.cantidadAccesos());
-        cuestionario.setUltimoIngreso(c.ultimoIngreso());
-        cuestionario.setIdEvaluacion(c.idEvaluacion());
-        cuestionario.setCandidato(gestorCandidatos.toEntity(gestorCandidatos.buscarPorId(c.idCandidato())));
-        cuestionario.setFuncion(gestorFunciones.buscarPorId(c.idFuncion()));
-        cuestionario.setEstado(c.estado());
-        // ver si agregar Bloques y ResultadoEvaluacion
-        return cuestionario;
+    private final SecureRandom azar = new SecureRandom();
+
+    @Value("${app.cuestionario.bloque:5}")
+    private int preguntasPorBloque = 5;
+
+    @Value("${app.cuestionario.minutos:60}")
+    private int minutos = 60;
+
+    @Value("${app.cuestionario.dias:7}")
+    private int dias = 7;
+
+    @Value("${app.cuestionario.accesos:5}")
+    private int maxAccesos = 5;
+
+    private record FactorEvaluable(
+            Factor factor,
+            BigDecimal minimo,
+            List<Pregunta> preguntas
+    ) {}
+
+    private boolean abierto(Cuestionario c) {
+        return c.getEstado() instanceof EstadoActivo
+                || c.getEstado() instanceof EstadoEnProceso;
     }
 
-    public CuestionarioDTO toDTO(Cuestionario c){
-        return new CuestionarioDTO(c.getIdCuestionario(),
-                c.getClaveCuestionario(),
-                c.getPreguntasPorBloque(),
-                c.getPreguntasPorFactor(),
-                c.getTiempoLimite(),
-                c.getFechaInicio(),
-                c.getHoraInicio(),
-                c.getFechaFin(),
-                c.getFechaEstado(),
-                c.getCantidadAccesos(),
-                c.getUltimoIngreso(),
-                c.getIdEvaluacion(),
-                c.getCandidato().getIdCandidato(),
-                c.getEstado(),
-                c.getFuncion().getIdFuncion(),
-                gestorResultadosCuestionario.toResultadoCuestionarioDTO(c.getResultadoCuestionario()),
-                c.getBloques().stream()
-                        .map(this::toBloqueCuestionarioDTO)
-                        .collect(Collectors.toSet()));
+    private String clave() {
+
+        String letras = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        String numeros = "0123456789";
+        String todos = letras + numeros;
+
+        String clave;
+
+        do {
+
+            List<Character> caracteres = new ArrayList<>();
+
+            caracteres.add(letras.charAt(azar.nextInt(letras.length())));
+            caracteres.add(numeros.charAt(azar.nextInt(numeros.length())));
+
+            while (caracteres.size() < 8) {
+                caracteres.add(todos.charAt(azar.nextInt(todos.length())));
+            }
+
+            Collections.shuffle(caracteres, azar);
+
+            StringBuilder b = new StringBuilder();
+            caracteres.forEach(b::append);
+
+            clave = b.toString();
+
+        } while (cuestionarioDAO.findByClaveCuestionario(clave).isPresent());
+
+        return clave;
     }
 
-    public BloqueCuestionarioDTO toBloqueCuestionarioDTO(BloqueCuestionario b){
-        return new BloqueCuestionarioDTO(
-                b.getCuestionario().getIdCuestionario(),
-                b.getNroBloque(),
-                b.isCompletado(),
-                b.getFechaCompletado(),
-                b.getRespuestaCandidatos().stream()
-                        .map(this::toRespuestaCandidatoDTO)
-                        .collect(Collectors.toSet())
-        );
-    }
+    private List<FactorEvaluable> modelo(Funcion f) {
 
-    public RespuestaCandidatoDTO toRespuestaCandidatoDTO(RespuestaCandidato r){
-        return new RespuestaCandidatoDTO(
-                r.getIdCuestionario(),
-                r.getNroBloque(),
-                r.getPregunta().getIdPregunta(),
-                r.getFechaHoraRespuesta(),
-                r.getRespuesta().getIdOpcionRespuesta()
-        );
-    }
+        List<FactorEvaluable> modelo = new ArrayList<>();
 
-    @Transactional(readOnly = true)
-    public List<CuestionarioDTO> buscarTodos(){
-        return cuestionarioDAO.findAll().stream()
-                .map(this::toDTO)
-                .toList();
-    }
+        if (f.getCompetencias().isEmpty()) {
+            throw new IllegalArgumentException("El puesto no tiene competencias");
+        }
 
-    @Transactional(readOnly = true)
-    public CuestionarioDTO buscarPorClave(String clave) throws CuestionarioNotFoundException {
-        Cuestionario cuestionario = cuestionarioDAO.findByClaveCuestionario(clave)
-                .orElseThrow(() -> new CuestionarioNotFoundException("El cuestionario no fue encontrado"));
+        for (var fc : f.getCompetencias()) {
 
-        return toDTO(cuestionario);
-    }
+            Competencia c = fc.getCompetencia();
 
-    @Transactional(readOnly = true)
-    public List<CuestionarioDTO> buscarPorCandidato(String idCandidato) {
-        return cuestionarioDAO.findByCandidato_IdCandidato(idCandidato).stream()
-                .map(this::toDTO)
-                .toList();
-    }
+            int antes = modelo.size();
 
-    @Transactional(readOnly = true)
-    public Optional<CuestionarioDTO> buscarActivoOEnProceso(TipoDocumento t, String numero) {
-        return cuestionarioDAO.findByCandidato_TipoDocumentoAndCandidato_NumeroDocumento(t, numero)
-                .stream()
-                .filter(c -> c.getEstado() instanceof EstadoActivo
-                        || c.getEstado() instanceof EstadoEnProceso)
-                .findFirst()
-                .map(this::toDTO);
+            if (!c.isEliminado()) {
+
+                for (Factor factor : c.getFactores()) {
+
+                    if (factor.isEliminado()) {
+                        continue;
+                    }
+
+                    List<Pregunta> preguntas = factor.getPreguntas().stream()
+                            .filter(p -> !p.isEliminado() &&
+                                    p.getOpcionesRespuesta().stream()
+                                            .filter(o -> !o.isEliminado())
+                                            .count() >= 2 &&
+                                    p.getOpcionesRespuesta().stream()
+                                            .filter(o -> !o.isEliminado())
+                                            .allMatch(o -> o.getPuntaje() != null
+                                                    && o.getPuntaje().signum() >= 0) &&
+                                    p.getOpcionesRespuesta().stream()
+                                            .filter(o -> !o.isEliminado())
+                                            .map(OpcionRespuesta::getPuntaje)
+                                            .reduce(BigDecimal.ZERO, BigDecimal::add)
+                                            .compareTo(BigDecimal.TEN) == 0)
+                            .toList();
+
+                    if (preguntas.size() >= 2) {
+                        modelo.add(new FactorEvaluable(
+                                factor,
+                                fc.getPonderacion(),
+                                preguntas
+                        ));
+                    }
+                }
+            }
+
+            if (antes == modelo.size()) {
+                throw new IllegalArgumentException(
+                        "Competencia no evaluable: " + c.getNombre()
+                );
+            }
+        }
+
+        return modelo;
     }
 
     @Transactional
-    public void guardar(CuestionarioDTO c) {
-        cuestionarioDAO.save(toEntity(c));
-    }  //Ver para que es este metodo y si lo vamos a hacer xd
+    public EvaluacionResultadoDTO evaluar(EvaluacionFuncionCandidatosDTO dto) {
 
-    @Transactional(readOnly = true)
-    public BloqueCuestionarioDTO obtenerBloqueActual(String clave) throws CuestionarioNotFoundException {
-
-        Cuestionario cuestionario = cuestionarioDAO.findByClaveCuestionario(clave)
-                .orElseThrow(() -> new CuestionarioNotFoundException("El cuestionario no fue encontrado"));
-
-        return cuestionario.getBloques().stream()
-                .filter(b -> !b.isCompletado())
-                .min(Comparator.comparing(BloqueCuestionario::getNroBloque))
-                .map(this::toBloqueCuestionarioDTO)
-                .orElseThrow(() -> new IllegalStateException("El cuestionario no tiene bloques pendientes"));
-    }
-
-    public void validarVigencia(CuestionarioDTO c) throws CuestionarioVencidoException {
-        LocalDate hoy = LocalDate.now();
-
-        if (c.fechaFin() != null && hoy.isAfter(c.fechaFin())) {
-            throw new CuestionarioVencidoException("El cuestionario ya venció");
+        if (dto.idCandidatos() == null || dto.idCandidatos().isEmpty()) {
+            throw new IllegalArgumentException("Seleccione candidatos");
         }
 
-        if (c.tiempoLimite() != null && c.fechaInicio() != null && c.horaInicio() != null) {
-            LocalDateTime limite = LocalDateTime.of(c.fechaInicio(), c.horaInicio())
-                    .plusMinutes(c.tiempoLimite());
-            if (LocalDateTime.now().isAfter(limite)) {
-                throw new CuestionarioVencidoException("Se agotó el tiempo para hacer el cuestionario");
+        if (preguntasPorBloque < 1 || minutos < 1 || dias < 1 || maxAccesos < 1) {
+            throw new IllegalStateException("Configuración de cuestionario inválida");
+        }
+
+        Funcion funcion = gestorFunciones.buscarPorId(dto.idFuncion());
+
+        List<FactorEvaluable> modelo = modelo(funcion);
+
+        actualizarEstados();
+
+        List<Candidato> candidatos = dto.idCandidatos().stream()
+                .sorted()
+                .map(gestorCandidatos::buscarEntidad)
+                .toList();
+
+        List<String> ocupados = new ArrayList<>();
+
+        for (Candidato c : candidatos) {
+
+            for (Cuestionario q : cuestionarioDAO.findByCandidato_IdCandidato(c.getIdCandidato())) {
+
+                if (abierto(q)) {
+                    ocupados.add(c.getApellido() + " " + c.getNombre());
+                }
             }
         }
+
+        if (!ocupados.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Candidatos con cuestionario activo/en proceso: "
+                            + String.join(", ", ocupados)
+            );
+        }
+
+        String idEvaluacion = UUID.randomUUID().toString();
+
+        List<CandidatoClaveDTO> claves = new ArrayList<>();
+
+        for (Candidato c : candidatos) {
+
+            Cuestionario q = new Cuestionario();
+
+            q.setCandidato(c);
+            q.setFuncion(funcion);
+            q.setClaveCuestionario(clave());
+            q.setIdEvaluacion(idEvaluacion);
+            q.setEstado(new EstadoActivo());
+            q.setFechaEstado(LocalDate.now());
+            q.setFechaHoraEstado(LocalDateTime.now());
+            q.setFechaFin(LocalDate.now().plusDays(dias));
+            q.setCantidadAccesos(0);
+            q.setPreguntasPorBloque(preguntasPorBloque);
+            q.setPreguntasPorFactor(2);
+            q.setTiempoLimite(minutos);
+
+            q = cuestionarioDAO.saveAndFlush(q);
+
+            crearBloques(q, modelo);
+
+            claves.add(gestorCandidatos.toCandidatoClaveDTO(c, q));
+        }
+
+        return new EvaluacionResultadoDTO(idEvaluacion, funcion.getNombre(), claves);
     }
 
+    private void crearBloques(Cuestionario q, List<FactorEvaluable> modelo) {
+
+        List<RespuestaCandidato> respuestas = new ArrayList<>();
+
+        for (var f : modelo) {
+
+            List<Pregunta> preguntas = new ArrayList<>(f.preguntas());
+
+            Collections.shuffle(preguntas, azar);
+
+            for (Pregunta p : preguntas.subList(0, 2)) {
+
+                RespuestaCandidato r = new RespuestaCandidato();
+
+                r.setIdCuestionario(q.getIdCuestionario());
+                r.setPregunta(p);
+                r.setEnunciadoModelo(p.getEnunciado());
+                r.setOpcionesModelo(ModeloPregunta.copiar(p));
+                r.setIdFactorModelo(f.factor().getIdFactor());
+                r.setIdCompetenciaModelo(f.factor().getCompetencia().getIdCompetencia());
+                r.setMinimoModelo(f.minimo());
+
+                respuestas.add(r);
+            }
+        }
+
+        Collections.shuffle(respuestas, azar);
+
+        BloqueCuestionario b = null;
+
+        for (int i = 0; i < respuestas.size(); i++) {
+
+            if (i % preguntasPorBloque == 0) {
+
+                b = new BloqueCuestionario();
+
+                b.setCuestionario(q);
+                b.setNroBloque(i / preguntasPorBloque + 1);
+
+                b = bloqueCuestionarioDAO.saveAndFlush(b);
+
+                q.getBloques().add(b);
+            }
+
+            RespuestaCandidato r = respuestas.get(i);
+
+            r.setNroBloque(b.getNroBloque());
+            r.setOrdenPregunta(i);
+            r.setBloque(b);
+
+            RespuestaCandidato guardada = respuestaCandidatoDAO.save(r);
+
+            b.getRespuestaCandidatos().add(guardada);
+        }
+    }
+
+    private boolean expirarSiCorresponde(Cuestionario c) {
+
+        if (!abierto(c)) {
+            return false;
+        }
+
+        boolean vencido = c.getEstado() instanceof EstadoActivo
+                && c.getFechaFin() != null
+                && LocalDate.now().isAfter(c.getFechaFin());
+
+        if (c.getEstado() instanceof EstadoEnProceso
+                && c.getFechaInicio() != null
+                && c.getHoraInicio() != null) {
+
+            vencido |= LocalDateTime.now().isAfter(
+                    LocalDateTime.of(c.getFechaInicio(), c.getHoraInicio())
+                            .plusMinutes(c.getTiempoLimite())
+            );
+        }
+
+        if (vencido) {
+            c.getEstado().expirar(c);
+        }
+
+        return vencido;
+    }
+
+    @Transactional
+    public Optional<String> autenticar(TipoDocumento tipo, String documento, String clave) {
+
+        Optional<String> encontrado = cuestionarioDAO.idPorCredenciales(
+                tipo.name(),
+                documento,
+                clave
+        );
+
+        if (encontrado.isPresent()) {
+
+            Cuestionario q = bloquear(encontrado.get());
+
+            if (q.getCandidato().isEliminado()
+                    || expirarSiCorresponde(q)
+                    || !abierto(q)) {
+
+                return Optional.empty();
+            }
+
+            if (q.getCantidadAccesos() >= maxAccesos) {
+
+                q.setEstado(new EstadoIncompleto());
+                q.setFechaEstado(LocalDate.now());
+                q.setFechaHoraEstado(LocalDateTime.now());
+
+                return Optional.empty();
+            }
+
+            q.setCantidadAccesos(q.getCantidadAccesos() + 1);
+            q.setUltimoIngreso(LocalDate.now());
+
+            return Optional.of(q.getIdCuestionario());
+        }
+
+        return Optional.empty();
+    }
+
+    private Cuestionario bloquear(String id) {
+
+        return cuestionarioDAO.bloquearPorId(id)
+                .orElseThrow(() -> new IllegalArgumentException("Cuestionario inexistente"));
+    }
+
+    @Transactional
+    public CuestionarioActualDTO actual(String id, boolean comenzar) {
+
+        Cuestionario q = bloquear(id);
+
+        if (expirarSiCorresponde(q) || !abierto(q)) {
+
+            return vista(
+                    q,
+                    q.getEstado() instanceof EstadoFinalizado
+                            ? "Cuestionario completado con éxito"
+                            : "El cuestionario no está disponible"
+            );
+        }
+
+        if (q.getBloques().isEmpty()
+                || respuestaCandidatoDAO.findByIdCuestionario(id).stream()
+                .anyMatch(r -> r.getOpcionesModelo() == null)) {
+
+            throw new IllegalStateException(
+                    "El cuestionario no tiene un modelo válido. Consulte al consultor"
+            );
+        }
+
+        if (comenzar && q.getEstado() instanceof EstadoActivo) {
+            q.getEstado().ingresar(q);
+        }
+
+        return vista(
+                q,
+                "Lea las instrucciones. Una vez confirmado un bloque no podrá regresar. Responda todas las preguntas."
+        );
+    }
+
+    private CuestionarioActualDTO vista(Cuestionario q, String mensaje) {
+
+        BloqueCuestionario b = q.getEstado() instanceof EstadoEnProceso
+                ? q.getBloques().stream()
+                .filter(x -> !x.isCompletado())
+                .min(Comparator.comparing(BloqueCuestionario::getNroBloque))
+                .orElse(null)
+                : null;
+
+        List<PreguntaCuestionarioDTO> preguntas = b == null
+                ? List.of()
+                : respuestaCandidatoDAO.findByIdCuestionarioAndNroBloque(
+                        q.getIdCuestionario(),
+                        b.getNroBloque()
+                ).stream()
+                .sorted(Comparator.comparingInt(RespuestaCandidato::getOrdenPregunta))
+                .map(r -> new PreguntaCuestionarioDTO(
+                        r.getPregunta().getIdPregunta(),
+                        r.getEnunciadoModelo(),
+                        ModeloPregunta.opciones(r)
+                ))
+                .toList();
+
+        return new CuestionarioActualDTO(
+                q.getIdCuestionario(),
+                q.getEstado().getCodigo(),
+                b == null ? null : b.getNroBloque(),
+                q.getBloques().size(),
+                preguntas,
+                mensaje
+        );
+    }
+
+    @Transactional
+    public CuestionarioActualDTO responder(String id, RespuestaBloqueDTO dto) {
+
+        Cuestionario q = bloquear(id);
+
+        if (expirarSiCorresponde(q) || !abierto(q)) {
+            return vista(q, "El cuestionario no está disponible");
+        }
+
+        q.getEstado().responder(q);
+
+        BloqueCuestionario b = q.getBloques().stream()
+                .filter(x -> !x.isCompletado())
+                .min(Comparator.comparing(BloqueCuestionario::getNroBloque))
+                .orElseThrow();
+
+        if (!Objects.equals(b.getNroBloque(), dto.nroBloque())) {
+            throw new IllegalArgumentException("Solo puede responder el bloque actual");
+        }
+
+        List<RespuestaCandidato> respuestas =
+                respuestaCandidatoDAO.findByIdCuestionarioAndNroBloque(id, b.getNroBloque());
+
+        Set<String> ids = respuestas.stream()
+                .map(r -> r.getPregunta().getIdPregunta())
+                .collect(Collectors.toSet());
+
+        if (dto.respuestas() == null || !ids.equals(dto.respuestas().keySet())) {
+            throw new IllegalArgumentException(
+                    "Responda todas las preguntas del bloque: " + ids
+            );
+        }
+
+        for (var r : respuestas) {
+
+            String op = dto.respuestas().get(r.getPregunta().getIdPregunta());
+
+            ModeloPregunta.puntaje(r, op);
+
+            r.setRespuesta(gestorOpciones.buscarHistorica(op));
+            r.setFechaHoraRespuesta(LocalDateTime.now());
+        }
+
+        b.setCompletado(true);
+        b.setFechaCompletado(LocalDateTime.now());
+
+        if (q.getBloques().stream().allMatch(BloqueCuestionario::isCompletado)) {
+
+            ResultadoCuestionario resultado = gestorResultadosCuestionario.calcular(
+                    q,
+                    respuestaCandidatoDAO.findByIdCuestionario(id)
+            );
+
+            q.setResultadoCuestionario(
+                    gestorResultadosCuestionario.guardar(resultado)
+            );
+
+            q.getEstado().finalizar(q);
+
+            return vista(q, "Cuestionario completado con éxito");
+        }
+
+        return vista(q, "Bloque guardado");
+    }
+
+    @Transactional(readOnly = true)
+    public List<String> evaluaciones(String idFuncion) {
+
+        return cuestionarioDAO.findByFuncion_IdFuncion(idFuncion).stream()
+                .map(Cuestionario::getIdEvaluacion)
+                .distinct()
+                .sorted()
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public EvaluacionResultadoDTO datosEvaluacion(String id) {
+
+        var lista = cuestionarioDAO.findByIdEvaluacion(id);
+
+        if (lista.isEmpty()) {
+            throw new IllegalArgumentException("Evaluación inexistente");
+        }
+
+        return new EvaluacionResultadoDTO(
+                id,
+                lista.getFirst().getFuncion().getNombre(),
+                lista.stream()
+                        .map(q -> gestorCandidatos.toCandidatoClaveDTO(q.getCandidato(), q))
+                        .toList()
+        );
+    }
+
+    @Transactional
+    public List<MeritoCandidatoDTO> merito(String idFuncion, String evaluacion) {
+
+        actualizarEstados();
+
+        List<MeritoCandidatoDTO> filas = new ArrayList<>();
+
+        for (Cuestionario q : cuestionarioDAO.findByFuncion_IdFuncion(idFuncion)) {
+
+            if (evaluacion != null
+                    && !evaluacion.equals("TODAS")
+                    && !evaluacion.equals(q.getIdEvaluacion())) {
+
+                continue;
+            }
+
+            if (q.getEstado() instanceof EstadoEliminado) {
+                continue;
+            }
+
+            Candidato c = q.getCandidato();
+            ResultadoCuestionario r = q.getResultadoCuestionario();
+
+            boolean completo = q.getEstado() instanceof EstadoFinalizado;
+
+            String grupo = completo && r != null
+                    ? (r.isCumpleMinimos()
+                    ? "ORDEN DE MÉRITO"
+                    : "COMPLETO SIN MÍNIMOS")
+                    : q.getEstado().getCodigo();
+
+            filas.add(new MeritoCandidatoDTO(
+                    q.getIdEvaluacion(),
+                    c.getIdCandidato(),
+                    c.getTipoDocumento().name(),
+                    c.getNumeroDocumento(),
+                    c.getApellido(),
+                    c.getNombre(),
+                    completo ? "COMPLETO" : q.getEstado().getCodigo(),
+                    completo && r != null ? r.getPuntajeObtenido() : null,
+                    grupo,
+                    q.getFechaInicio(),
+                    q.getFechaHoraFin(),
+                    q.getUltimoIngreso(),
+                    q.getCantidadAccesos()
+            ));
+        }
+
+        return filas.stream()
+                .sorted(
+                        Comparator.comparingInt(
+                                        (MeritoCandidatoDTO m) ->
+                                                m.grupo().equals("ORDEN DE MÉRITO") ? 0 : 1
+                                )
+                                .thenComparing(MeritoCandidatoDTO::grupo)
+                                .thenComparing(
+                                        MeritoCandidatoDTO::puntaje,
+                                        Comparator.nullsLast(Comparator.reverseOrder())
+                                )
+                                .thenComparing(MeritoCandidatoDTO::apellido)
+                                .thenComparing(MeritoCandidatoDTO::nombre)
+                )
+                .toList();
+    }
+
+    @Transactional
+    public void actualizarEstados() {
+
+        for (String id : cuestionarioDAO.idsAbiertos()) {
+            expirarSiCorresponde(bloquear(id));
+        }
+    }
+
+    @Transactional
+    public List<FuncionCandidatosCompletosDTO> puestosMerito(
+            FuncionCodigoNombreEmpresaDTO filtro
+    ) {
+        actualizarEstados();
+
+        return gestorFunciones.buscar(filtro).stream()
+                .map(f -> {
+
+                    var lista = cuestionarioDAO.findByFuncion_IdFuncion(f.idFuncion())
+                            .stream()
+                            .filter(q -> !(q.getEstado() instanceof EstadoEliminado))
+                            .toList();
+
+                    return new FuncionCandidatosCompletosDTO(
+                            f.idFuncion(),
+                            f.codigo(),
+                            f.nombre(),
+                            f.empresa(),
+                            lista.stream()
+                                    .map(q -> q.getCandidato().getIdCandidato())
+                                    .distinct()
+                                    .count(),
+                            lista.stream()
+                                    .filter(q -> q.getEstado() instanceof EstadoFinalizado)
+                                    .count()
+                    );
+                })
+                .toList();
+    }
+
+    @Transactional
+    public void validarEvaluacion(EvaluacionFuncionCandidatosDTO dto) {
+
+        if (dto.idCandidatos() == null || dto.idCandidatos().isEmpty()) {
+            throw new IllegalArgumentException("Seleccione candidatos");
+        }
+
+        modelo(gestorFunciones.buscarPorId(dto.idFuncion()));
+
+        actualizarEstados();
+
+        List<String> ocupados = new ArrayList<>();
+
+        for (String id : dto.idCandidatos()) {
+            Candidato c = gestorCandidatos.buscarEntidad(id);
+
+            if (cuestionarioDAO.findByCandidato_IdCandidato(id)
+                    .stream()
+                    .anyMatch(this::abierto)) {
+
+                ocupados.add(c.getApellido() + " " + c.getNombre());
+            }
+        }
+
+        if (!ocupados.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Candidatos con cuestionario activo/en proceso: "
+                            + String.join(", ", ocupados)
+            );
+        }
+    }
 }

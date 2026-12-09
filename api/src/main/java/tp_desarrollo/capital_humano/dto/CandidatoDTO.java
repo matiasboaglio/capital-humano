@@ -17,5 +17,6 @@ public record CandidatoDTO(
         boolean eliminado,
         TipoDocumento tipoDocumento,
         String numeroDocumento,
-        String telefono
+        String telefono,
+        String nroCandidato
 ) {}

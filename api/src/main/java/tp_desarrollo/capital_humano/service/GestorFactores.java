@@ -20,6 +20,7 @@ public class GestorFactores extends Observable {
 
     public Factor toEntity(FactorDTO factorDTO) {
 
+        Validaciones.requeridos("Código",factorDTO.codigo(),"Nombre",factorDTO.nombre(),"Descripción",factorDTO.descripcion(),"Competencia",factorDTO.idCompetencia());
         if (factorDTO.idFactor() != null && !factorDTO.idFactor().isBlank()) {
             throw new IllegalArgumentException("El alta de factor no admite un ID existente");
         }
@@ -27,29 +28,31 @@ public class GestorFactores extends Observable {
             throw new IllegalArgumentException("Las preguntas deben crearse después de guardar el factor");
         }
         Factor factor = new Factor();
-        
-        factor.setNombre(factorDTO.nombre());
-        factor.setDescripcion(factorDTO.descripcion());
+
+        factor.setCodigo(Validaciones.texto(factorDTO.codigo(), "Código", 255));
+        factor.setNombre(Validaciones.texto(factorDTO.nombre(), "Nombre", 255));
+        if (factorDAO.existsByCodigoIgnoreCase(factor.getCodigo()) || factorDAO.existsByNombreIgnoreCase(factor.getNombre())) throw new IllegalArgumentException("Código o nombre repetido");
+        if (factorDTO.nroOrden() < 1 || buscarPorCompetencia(factorDTO.idCompetencia()).stream().anyMatch(f -> f.getNroOrden() == factorDTO.nroOrden())) throw new IllegalArgumentException("Orden inválido o repetido");
+        factor.setDescripcion(Validaciones.texto(factorDTO.descripcion(), "Descripción", 2000));
         factor.setNroOrden(factorDTO.nroOrden());
         factor.setEliminado(false);
         factor.setCompetencia(gestorCompetencias.buscarPorId(factorDTO.idCompetencia()));
-        
+
         return factor;
     }
 
     public FactorDTO toDTO(Factor factor) {
-        
         return new FactorDTO(
-            factor.getIdFactor(),
-            factor.getNombre(),
-            factor.getDescripcion(),
-            factor.getNroOrden(),
-            factor.getCompetencia().getIdCompetencia(),
-            factor.getCompetencia().getNombre(),
-            factor.getPreguntas()
-                .stream()
-                .map(Pregunta::getIdPregunta)
-                .collect(Collectors.toSet())
+                factor.getIdFactor(),
+                factor.getNombre(),
+                factor.getDescripcion(),
+                factor.getNroOrden(),
+                factor.getCompetencia().getIdCompetencia(),
+                factor.getCompetencia().getNombre(),
+                factor.getPreguntas()
+                        .stream()
+                        .map(Pregunta::getIdPregunta)
+                        .collect(Collectors.toSet()), factor.getCodigo(), factor.isEliminado()
         );
     }
 
@@ -79,5 +82,19 @@ public class GestorFactores extends Observable {
     @Transactional
     public Factor guardar(Factor factor) {
         return factorDAO.save(factor);
+    }
+
+    @Transactional(readOnly = true)
+    public List<FactorDTO> listar(String idCompetencia) {
+        return (idCompetencia == null || idCompetencia.isBlank() ?
+                factorDAO.findByEliminadoFalse() :
+                buscarPorCompetencia(idCompetencia)).stream()
+                .map(this::toDTO)
+                .toList();
+    }
+
+    @Transactional
+    public FactorDTO alta(FactorDTO dto) {
+        return toDTO(guardar(dto));
     }
 }

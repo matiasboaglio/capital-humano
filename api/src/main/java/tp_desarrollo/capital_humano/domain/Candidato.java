@@ -22,6 +22,9 @@ public class Candidato {
     @Column (name = "id_candidato")
     private String idCandidato;
 
+    @Column(name = "nro_candidato", nullable = false, unique = true)
+    private String nroCandidato;
+
     @Column (name = "nombre")
     private String nombre;
 

@@ -17,6 +17,9 @@ public abstract class Competencia {
     @Column(name = "id_competencia")
     private String idCompetencia;
 
+    @Column(name = "codigo", nullable = false, unique = true)
+    private String codigo;
+
     @Column(name = "nombre")
     private String nombre;
 

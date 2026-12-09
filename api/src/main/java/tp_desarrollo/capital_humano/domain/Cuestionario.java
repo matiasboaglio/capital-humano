@@ -69,4 +69,10 @@ public class Cuestionario {
 
     @OneToMany(mappedBy = "cuestionario", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private Set<BloqueCuestionario> bloques = new HashSet<>();
+
+    @Column(name = "fecha_hora_fin")
+    private java.time.LocalDateTime fechaHoraFin;
+
+    @Column(name = "fecha_hora_estado")
+    private java.time.LocalDateTime fechaHoraEstado;
 }

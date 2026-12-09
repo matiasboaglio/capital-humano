@@ -10,5 +10,6 @@ public record FuncionDTO(
         LocalDate fechaFinalizacion,
         String descripcion,
         List<FuncionCompetenciaDTO> competencias,
-        boolean eliminado
+        boolean eliminado,
+        String codigo
 ) { }

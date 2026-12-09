@@ -1,15 +1,16 @@
 package tp_desarrollo.capital_humano.service;
 
-import java.util.List;
-import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import lombok.RequiredArgsConstructor;
 import tp_desarrollo.capital_humano.domain.Factor;
 import tp_desarrollo.capital_humano.domain.Pregunta;
 import tp_desarrollo.capital_humano.dto.FactorDTO;
-import tp_desarrollo.capital_humano.repository.FactorDAO;
 import tp_desarrollo.capital_humano.patrones.Observable;
+import tp_desarrollo.capital_humano.repository.FactorDAO;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service 
 @RequiredArgsConstructor  

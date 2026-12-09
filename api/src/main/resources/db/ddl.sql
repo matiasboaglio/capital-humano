@@ -6,7 +6,7 @@ CREATE TABLE candidato (
                            nombre VARCHAR(255),
                            apellido VARCHAR(255),
                            fecha_nacimiento DATE,
-                           genero VARCHAR(255) CHECK (genero IN ('H', 'M', 'F', 'X')),
+                           genero VARCHAR(255) CHECK (genero IN ('H', 'M')),
                            nacionalidad VARCHAR(255),
                            email VARCHAR(255),
                            escolaridad VARCHAR(255),

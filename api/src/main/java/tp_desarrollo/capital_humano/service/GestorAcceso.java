@@ -15,8 +15,10 @@ import javax.naming.directory.InitialDirContext;
 
 @Service @RequiredArgsConstructor
 public class GestorAcceso {
+
     private final ConsultorDAO consultorDAO;
     private final GestorCuestionarios gestorCuestionarios;
+    
     @Value("${app.ldap.url:}") private String ldapUrl = "";
     @Value("${app.ldap.dn:}") private String ldapDn = "";
     @Transactional(readOnly = true)

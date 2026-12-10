@@ -17,7 +17,7 @@ import java.util.*;
 @RequiredArgsConstructor
 public class GestorCandidatos {
 
-    private CandidatoDAO candidatoDAO;
+    private final CandidatoDAO candidatoDAO;
 
     @Transactional(readOnly = true)
     public Candidato buscarEntidad(String id) {

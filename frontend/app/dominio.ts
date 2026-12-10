@@ -99,3 +99,11 @@ export type Merito={
     ultimoIngreso:string|null;
     accesos:number
 };
+
+export type EvaluacionResumen = {
+    idEvaluacion: string;
+    fechaVencimiento: string | null;
+    cantidadCandidatos: number;
+    cantidadCompletos: number;
+    primerCandidato: string;
+};

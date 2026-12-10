@@ -478,12 +478,40 @@ public class GestorCuestionarios extends Observable {
     }
 
     @Transactional(readOnly = true)
-    public List<String> evaluaciones(String idFuncion) {
+    public List<EvaluacionResumenDTO> evaluaciones(String idFuncion) {
 
         return cuestionarioDAO.findByFuncion_IdFuncion(idFuncion).stream()
-                .map(Cuestionario::getIdEvaluacion)
-                .distinct()
-                .sorted()
+                .filter(q -> q.getIdEvaluacion() != null)
+                .filter(q -> !(q.getEstado() instanceof EstadoEliminado))
+                .collect(Collectors.groupingBy(Cuestionario::getIdEvaluacion))
+                .entrySet().stream()
+                .map(e -> {
+                    List<Cuestionario> lista = e.getValue();
+
+                    long completos = lista.stream()
+                            .filter(q -> q.getEstado() instanceof EstadoFinalizado)
+                            .count();
+
+                    String primerCandidato = lista.stream()
+                            .map(q -> q.getCandidato().getApellido() + " " +
+                                      q.getCandidato().getNombre())
+                            .sorted()
+                            .findFirst()
+                            .orElse("");
+
+                    return new EvaluacionResumenDTO(
+                            e.getKey(),
+                            lista.getFirst().getFechaFin(),
+                            lista.size(),
+                            completos,
+                            primerCandidato
+                    );
+                })
+                .sorted(Comparator.comparing(
+                        EvaluacionResumenDTO::fechaVencimiento,
+                        Comparator.nullsLast(Comparator.reverseOrder()))
+                        .thenComparing(EvaluacionResumenDTO::primerCandidato)
+                        .thenComparing(EvaluacionResumenDTO::idEvaluacion))
                 .toList();
     }
 
@@ -506,7 +534,12 @@ public class GestorCuestionarios extends Observable {
     }
 
     @Transactional
-    public List<MeritoCandidatoDTO> merito(String idFuncion, String evaluacion) {
+    public List<MeritoCandidatoDTO> merito(String idFuncion, List<String> evaluaciones) {
+
+        if (evaluaciones == null || evaluaciones.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Debe seleccionar al menos una evaluación");
+        }
 
         actualizarEstados();
 
@@ -514,10 +547,7 @@ public class GestorCuestionarios extends Observable {
 
         for (Cuestionario q : cuestionarioDAO.findByFuncion_IdFuncion(idFuncion)) {
 
-            if (evaluacion != null
-                    && !evaluacion.equals("TODAS")
-                    && !evaluacion.equals(q.getIdEvaluacion())) {
-
+            if (!evaluaciones.contains(q.getIdEvaluacion())) {
                 continue;
             }
 

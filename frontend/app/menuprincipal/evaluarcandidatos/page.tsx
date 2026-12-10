@@ -14,12 +14,90 @@ export default function Evaluar() {
     const [idFuncion, F] = useState('');
     const [paso, P] = useState(1);
     const [resultado, Z] = useState<Evaluacion | null>(null);
+    const [mostrarExportacion, setMostrarExportacion] = useState(false);
 
     const puestos = useDatos<Puesto[]>('/puestos', []);
     const comp = useDatos<Competencia[]>('/competencias', []);
     const op = useOperacion();
 
     const puesto = puestos.datos.find(p => p.idFuncion === idFuncion);
+
+    async function exportarExcel() {
+        if (!resultado) return;
+
+        const url = '/api/evaluaciones/' + resultado.idEvaluacion + '/exportar?formato=xls';
+
+        const ahora = new Date();
+        const fecha = [
+            ahora.getFullYear(),
+            String(ahora.getMonth() + 1).padStart(2, '0'),
+            String(ahora.getDate()).padStart(2, '0'),
+            String(ahora.getHours()).padStart(2, '0'),
+            String(ahora.getMinutes()).padStart(2, '0')
+        ].join('-');
+
+        const nombre = fecha + '-' +
+            resultado.nombreFuncion.replace(/[<>:"/\\|?*]/g, '_') + '.xls';
+
+        const navegador = window as Window & {
+            showSaveFilePicker?: (opciones: {
+                suggestedName: string;
+                types: {
+                    description: string;
+                    accept: Record<string, string[]>;
+                }[];
+            }) => Promise<{
+                createWritable(): Promise<{
+                    write(datos: Blob): Promise<void>;
+                    close(): Promise<void>;
+                }>;
+            }>;
+        };
+
+        try {
+            if (navegador.showSaveFilePicker) {
+                const archivo = await navegador.showSaveFilePicker({
+                    suggestedName: nombre,
+                    types: [{
+                        description: 'Archivo Excel',
+                        accept: {
+                            'application/vnd.ms-excel': ['.xls']
+                        }
+                    }]
+                });
+
+                const respuesta = await fetch(url);
+
+                if (!respuesta.ok)
+                    throw new Error('No se pudo exportar el archivo');
+
+                const contenido = await respuesta.blob();
+                const escritura = await archivo.createWritable();
+
+                await escritura.write(contenido);
+                await escritura.close();
+
+                op.setMensaje('Archivo exportado correctamente');
+            } else {
+                const enlace = document.createElement('a');
+                enlace.href = url;
+                enlace.download = nombre;
+                document.body.appendChild(enlace);
+                enlace.click();
+                enlace.remove();
+            }
+
+            setMostrarExportacion(false);
+        } catch (e) {
+            if (e instanceof DOMException && e.name === 'AbortError') {
+                setMostrarExportacion(false);
+                return;
+            }
+
+            op.setError('No se pudo guardar el archivo Excel');
+            setMostrarExportacion(false);
+        }
+    }
 
     return (
         <>
@@ -220,6 +298,7 @@ export default function Evaluar() {
                                 if (r) {
                                     Z(r);
                                     P(4);
+                                    setMostrarExportacion(true);
                                 }
                             }}
                         >
@@ -253,24 +332,37 @@ export default function Evaluar() {
                     />
 
                     <div className="acciones">
-                        <a
-                            className="boton"
-                            href={'/api/evaluaciones/' + resultado.idEvaluacion + '/exportar?formato=xls'}
-                        >
-                            Exportar Excel
-                        </a>
-
-                        <a
-                            className="boton sec"
-                            href={'/api/evaluaciones/' + resultado.idEvaluacion + '/exportar?formato=csv'}
-                        >
-                            Exportar CSV
-                        </a>
-
                         <a className="boton sec" href="/menuprincipal">
                             Terminar
                         </a>
                     </div>
+                    {mostrarExportacion && (
+                        <div className="modal-fondo">
+                            <div
+                                className="modal"
+                                role="dialog"
+                                aria-modal="true"
+                                aria-labelledby="titulo-exportacion"
+                            >
+                                <h2 id="titulo-exportacion">Exportar evaluación</h2>
+                                        
+                                <p>¿Desea exportar en Excel?</p>
+                                        
+                                <div className="acciones">
+                                    <button onClick={exportarExcel}>
+                                        Aceptar
+                                    </button>
+                                        
+                                    <button
+                                        className="sec"
+                                        onClick={() => setMostrarExportacion(false)}
+                                    >
+                                        Cancelar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </section>
             )}
         </>

@@ -223,6 +223,37 @@ a{color:var(--acento-oscuro)}
     color:#75649f;
     font-weight:700
 }
+.modal-fondo{
+    position:fixed;
+    inset:0;
+    background:rgba(37,35,56,.50);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    z-index:1000
+}
+.modal{
+    background:white;
+    color:var(--texto);
+    border:1px solid var(--borde);
+    border-radius:14px;
+    padding:28px;
+    width:100%;
+    max-width:440px;
+    box-shadow:0 8px 30px rgba(37,35,56,.20)
+}
+.modal h2{
+    margin:0 0 16px;
+    color:var(--primario)
+}
+.modal p{
+    margin:16px 0
+}
+.modal .acciones{
+    justify-content:flex-end;
+    margin-top:24px
+}
 @media(max-width:600px){
     .marca{
         align-items:flex-start;

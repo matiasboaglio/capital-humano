@@ -42,8 +42,8 @@ public class PreguntasController {
     }
 
     @DeleteMapping("/{id}")
-    public void eliminar(@PathVariable String id) {
-        gestor.eliminarPregunta(id);
+    public void eliminar(@PathVariable String id,HttpSession sesion){
+        gestor.eliminarPregunta(id,(String)sesion.getAttribute("id"));
     }
 
     @PostMapping("/generar")

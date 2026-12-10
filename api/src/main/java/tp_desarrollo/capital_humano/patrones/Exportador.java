@@ -3,8 +3,6 @@ package tp_desarrollo.capital_humano.patrones;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.springframework.stereotype.Component;
-
 import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;

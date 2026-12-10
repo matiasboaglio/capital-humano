@@ -20,16 +20,16 @@ public class EvaluacionesController {
     }
 
     @GetMapping
-    public List<String> listar(@RequestParam String idFuncion) {
+    public List<EvaluacionResumenDTO> listar(@RequestParam String idFuncion) {
         return gestor.evaluaciones(idFuncion);
     }
 
     @GetMapping("/merito")
     public List<MeritoCandidatoDTO> merito(
-                                @RequestParam String idFuncion,
-                                @RequestParam(defaultValue="TODAS") String evaluacion) {
-
-        return gestor.merito(idFuncion,evaluacion);
+            @RequestParam String idFuncion,
+            @RequestParam List<String> evaluaciones) {
+            
+        return gestor.merito(idFuncion,evaluaciones);
     }
 
     @GetMapping("/{id}/exportar")

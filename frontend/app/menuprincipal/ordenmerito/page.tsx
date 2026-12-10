@@ -1,9 +1,9 @@
 'use client';
 
 import {useState} from 'react';
-import {Aviso,Campo,Seleccion,Tabla,useOperacion} from '../../componentes';
+import {Aviso,Campo,Tabla,useOperacion} from '../../componentes';
 import {api,consulta} from '../../servicio';
-import type {Puesto,Merito} from '../../dominio';
+import type {Puesto,Merito,EvaluacionResumen} from '../../dominio';
 
 export default function OrdenMerito(){
     const [codigo,C]=useState(''),
@@ -11,8 +11,8 @@ export default function OrdenMerito(){
         [empresa,E]=useState(''),
         [puestos,P]=useState<(Puesto & {candidatos:number;evaluacionesCompletas:number})[]>([]),
         [idFuncion,F]=useState(''),
-        [evaluaciones,V]=useState<string[]>([]),
-        [evaluacion,S]=useState('TODAS'),
+        [evaluaciones,V]=useState<EvaluacionResumen[]>([]),
+        [evaluacionesSeleccionadas,S]=useState<string[]>([]),
         [filas,M]=useState<Merito[]>([]),
         [emitido,X]=useState(false);
     const op=useOperacion();
@@ -36,6 +36,8 @@ export default function OrdenMerito(){
                     P(r);
                     F('');
                     V([]);
+                    S([]);
+                    M([]);
                     X(false);
                 }
             }}>
@@ -45,7 +47,13 @@ export default function OrdenMerito(){
                     <Campo nombre="Empresa" valor={empresa} cambiar={E} requerido={false}/>
                 </div>
 
-                <button disabled={op.ocupado}>Buscar</button>
+                <div className="acciones">
+                    <button disabled={op.ocupado}>Buscar</button>
+
+                    <a className="boton sec" href="/menuprincipal">
+                        Cancelar
+                    </a>
+                </div>
             </form>
 
             <Tabla
@@ -60,13 +68,19 @@ export default function OrdenMerito(){
                         key={p.idFuncion}
                         onClick={async()=>{
                             F(p.idFuncion);
-                            S('TODAS');
+                            S([]);
+                            V([]);
+                            M([]);
                             X(false);
 
-                            const r=await op.ejecutar(()=>api<string[]>('/evaluaciones'+consulta({idFuncion:p.idFuncion})));
-
+                            const r=await op.ejecutar(()=>api<EvaluacionResumen[]>(
+                                '/evaluaciones'+consulta({idFuncion:p.idFuncion})
+                            ));
+                        
                             V(r||[]);
-                            if(r&&!r.length)op.setError('El puesto no posee evaluaciones');
+                        
+                            if(r&&!r.length)
+                                op.setError('El puesto no posee evaluaciones');
                         }}
                     >
                         Seleccionar
@@ -75,26 +89,90 @@ export default function OrdenMerito(){
             />
 
             {idFuncion&&evaluaciones.length>0&&<>
-                <Seleccion
-                    nombre="Evaluación"
-                    valor={evaluacion}
-                    cambiar={S}
-                    opciones={[{id:'TODAS',texto:'TODAS'},...evaluaciones.map(id=>({id,texto:id}))]}
+                <h3>Seleccione las evaluaciones</h3>
+
+                <label className="radio">
+                    <input
+                        type="checkbox"
+                        disabled={op.ocupado}
+                        checked={evaluacionesSeleccionadas.length===evaluaciones.length}
+                        onChange={e=>{
+                            S(e.target.checked
+                                ? evaluaciones.map(v=>v.idEvaluacion)
+                                : []);
+                            X(false);
+                            op.setError('');
+                        }}
+                    />
+                    Seleccionar todas
+                </label>
+                    
+                <Tabla
+                    columnas={[
+                        'Seleccionar',
+                        'Vencimiento',
+                        'Candidatos',
+                        'Completos',
+                        'Candidato de referencia'
+                    ]}
+                    filas={evaluaciones.map(v=>[
+                        <input
+                            key={v.idEvaluacion}
+                            type="checkbox"
+                            aria-label={'Seleccionar evaluación de '+v.primerCandidato}
+                            disabled={op.ocupado}
+                            checked={evaluacionesSeleccionadas.includes(v.idEvaluacion)}
+                            onChange={e=>{
+                                S(actual=>e.target.checked
+                                    ? [...actual,v.idEvaluacion]
+                                    : actual.filter(id=>id!==v.idEvaluacion));
+                                X(false);
+                                op.setError('');
+                            }}
+                        />,
+                        v.fechaVencimiento
+                            ? v.fechaVencimiento.split('-').reverse().join('/')
+                            : '—',
+                        v.cantidadCandidatos,
+                        v.cantidadCompletos,
+                        v.primerCandidato
+                    ])}
                 />
 
-                <button
-                    disabled={op.ocupado}
-                    onClick={async()=>{
-                        const r=await op.ejecutar(()=>api<Merito[]>('/evaluaciones/merito'+consulta({idFuncion,evaluacion})));
-
-                        if(r){
-                            M(r);
-                            X(true);
-                        }
-                    }}
-                >
-                    Emitir orden de mérito
-                </button>
+                <p className="sub">
+                    Evaluaciones seleccionadas: {evaluacionesSeleccionadas.length}
+                    {' de '}{evaluaciones.length}
+                </p>
+                
+                <div className="acciones">
+                    <button
+                        disabled={op.ocupado}
+                        onClick={async()=>{
+                            if(!evaluacionesSeleccionadas.length){
+                                op.setError('Debe seleccionar al menos una evaluación');
+                                return;
+                            }
+                        
+                            const r=await op.ejecutar(()=>api<Merito[]>(
+                                '/evaluaciones/merito'+consulta({
+                                    idFuncion,
+                                    evaluaciones:evaluacionesSeleccionadas.join(',')
+                                })
+                            ));
+                        
+                            if(r){
+                                M(r);
+                                X(true);
+                            }
+                        }}
+                    >
+                        Emitir orden de mérito
+                    </button>
+                    
+                    <a className="boton sec" href="/menuprincipal">
+                        Cancelar
+                    </a>
+                </div>
             </>}
 
             <Aviso error={op.error}/>
@@ -127,7 +205,15 @@ export default function OrdenMerito(){
 
                 {!filas.length&&<p>No hay candidatos para la selección.</p>}
 
-                <button className="noimprimir" onClick={()=>window.print()}>Imprimir</button>
+                <div className="acciones noimprimir">
+                    <button onClick={()=>window.print()}>
+                        Imprimir
+                    </button>
+                            
+                    <a className="boton sec" href="/menuprincipal">
+                        Terminar
+                    </a>
+                </div>
             </section>
         }
     </>

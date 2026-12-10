@@ -38,38 +38,38 @@ INSERT INTO opcion_respuesta(id_opcion_respuesta,nombre,descripcion,descripcion_
 INSERT INTO opcion_respuesta(id_opcion_respuesta,nombre,descripcion,descripcion_grupo,puntaje,orden,eliminado,id_pregunta) VALUES ('OP016','BINARIA 8','NO','DOS OPCIONES', 0,2,false,'PR008');
 INSERT INTO opcion_respuesta(id_opcion_respuesta,nombre,descripcion,descripcion_grupo,puntaje,orden,eliminado) VALUES ('OP017','BINARIA LIBRE','SÍ','DISPONIBLE',0,1,false);
 INSERT INTO opcion_respuesta(id_opcion_respuesta,nombre,descripcion,descripcion_grupo,puntaje,orden,eliminado) VALUES ('OP018','BINARIA LIBRE','NO','DISPONIBLE',0,2,false);
-INSERT INTO cuestionario(id_cuestionario,clave_cuestionario,preguntas_por_bloque,preguntas_por_factor,tiempo_limite,fecha_inicio,hora_inicio,fecha_fin,fecha_estado,fecha_hora_fin,cantidad_accesos,ultimo_ingreso,id_evaluacion,id_candidato,estado,id_funcion) VALUES ('CU001','DEMO2021',3,2,60,CURRENT_DATE - 1,TIME '09:00',CURRENT_DATE+7,CURRENT_DATE,CURRENT_TIMESTAMP - interval '1 day',2,CURRENT_DATE - 1,'EV-DEMO','CA001','FINALIZADO','FU001');
-INSERT INTO bloque_cuestionario VALUES ('CU001',1,true,CURRENT_TIMESTAMP);
-INSERT INTO bloque_cuestionario VALUES ('CU001',2,true,CURRENT_TIMESTAMP);
-INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU001',1,'PR001',CURRENT_TIMESTAMP,'OP001',0,'¿ES CORRECTO OCULTAR EL ESTADO INTERNO?','OP001;1;10;U8ON
+INSERT INTO cuestionario(id_cuestionario,clave_cuestionario,preguntas_por_bloque,preguntas_por_factor,tiempo_limite,fecha_inicio,hora_inicio,fecha_fin,fecha_estado,fecha_hora_fin,cantidad_accesos,ultimo_ingreso,id_evaluacion,id_candidato,estado,id_funcion) VALUES ('CU001','DEMO2021',3,2,60,CURRENT_DATE - 1,TIME '09:00',CURRENT_DATE+7,CURRENT_DATE - 1,(CURRENT_DATE - 1) + TIME '09:30',2,CURRENT_DATE - 1,'EV-DEMO','CA001','FINALIZADO','FU001');
+INSERT INTO bloque_cuestionario VALUES ('CU001',1,true,(CURRENT_DATE - 1) + TIME '09:15');
+INSERT INTO bloque_cuestionario VALUES ('CU001',2,true,(CURRENT_DATE - 1) + TIME '09:30');
+INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU001',1,'PR001',(CURRENT_DATE - 1) + TIME '09:10','OP001',0,'¿ES CORRECTO OCULTAR EL ESTADO INTERNO?','OP001;1;10;U8ON
 OP002;2;0;Tk8=','FA001','CO001',6);
-INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU001',1,'PR002',CURRENT_TIMESTAMP,'OP003',1,'¿PERMITE REUTILIZAR COMPORTAMIENTO?','OP003;1;10;U8ON
+INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU001',1,'PR002',(CURRENT_DATE - 1) + TIME '09:10','OP003',1,'¿PERMITE REUTILIZAR COMPORTAMIENTO?','OP003;1;10;U8ON
 OP004;2;0;Tk8=','FA001','CO001',6);
-INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU001',1,'PR004',CURRENT_TIMESTAMP,'OP007',2,'¿ES IMPORTANTE ESCUCHAR AL EQUIPO?','OP007;1;10;U8ON
+INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU001',1,'PR004',(CURRENT_DATE - 1) + TIME '09:10','OP007',2,'¿ES IMPORTANTE ESCUCHAR AL EQUIPO?','OP007;1;10;U8ON
 OP008;2;0;Tk8=','FA002','CO002',5);
-INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU001',2,'PR005',CURRENT_TIMESTAMP,'OP009',3,'¿ES ÚTIL COLABORAR CON LOS COMPAÑEROS?','OP009;1;10;U8ON
+INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU001',2,'PR005',(CURRENT_DATE - 1) + TIME '09:25','OP009',3,'¿ES ÚTIL COLABORAR CON LOS COMPAÑEROS?','OP009;1;10;U8ON
 OP010;2;0;Tk8=','FA002','CO002',5);
-INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU001',2,'PR007',CURRENT_TIMESTAMP,'OP013',4,'¿EVITA DUPLICADOS UN SET?','OP013;1;10;U8ON
+INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU001',2,'PR007',(CURRENT_DATE - 1) + TIME '09:25','OP013',4,'¿EVITA DUPLICADOS UN SET?','OP013;1;10;U8ON
 OP014;2;0;Tk8=','FA003','CO001',6);
-INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU001',2,'PR008',CURRENT_TIMESTAMP,'OP015',5,'¿MANTIENE ORDEN UNA LISTA?','OP015;1;10;U8ON
+INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU001',2,'PR008',(CURRENT_DATE - 1) + TIME '09:25','OP015',5,'¿MANTIENE ORDEN UNA LISTA?','OP015;1;10;U8ON
 OP016;2;0;Tk8=','FA003','CO001',6);
-INSERT INTO resultado_cuestionario(id_cuestionario,puntaje_obtenido,puntaje_requerido,cumple_minimos,detalle_puntajes,fecha_calculo) VALUES ('CU001',20,11,true,'RESULTADO DEMO',CURRENT_TIMESTAMP);
-INSERT INTO cuestionario(id_cuestionario,clave_cuestionario,preguntas_por_bloque,preguntas_por_factor,tiempo_limite,fecha_inicio,hora_inicio,fecha_fin,fecha_estado,fecha_hora_fin,cantidad_accesos,ultimo_ingreso,id_evaluacion,id_candidato,estado,id_funcion) VALUES ('CU002','DEMO2022',3,2,60,CURRENT_DATE - 1,TIME '09:00',CURRENT_DATE+7,CURRENT_DATE,CURRENT_TIMESTAMP - interval '1 day',2,CURRENT_DATE - 1,'EV-DEMO','CA002','FINALIZADO','FU001');
-INSERT INTO bloque_cuestionario VALUES ('CU002',1,true,CURRENT_TIMESTAMP);
-INSERT INTO bloque_cuestionario VALUES ('CU002',2,true,CURRENT_TIMESTAMP);
-INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU002',1,'PR001',CURRENT_TIMESTAMP,'OP002',0,'¿ES CORRECTO OCULTAR EL ESTADO INTERNO?','OP001;1;10;U8ON
+INSERT INTO resultado_cuestionario(id_cuestionario,puntaje_obtenido,puntaje_requerido,cumple_minimos,detalle_puntajes,fecha_calculo) VALUES ('CU001',20,11,true,E'FACTOR;FA001;10\nFACTOR;FA003;10\nCOMPETENCIA;CO001;10.00000000;6\nFACTOR;FA002;10\nCOMPETENCIA;CO002;10.00000000;5\n',(CURRENT_DATE - 1) + TIME '09:30');
+INSERT INTO cuestionario(id_cuestionario,clave_cuestionario,preguntas_por_bloque,preguntas_por_factor,tiempo_limite,fecha_inicio,hora_inicio,fecha_fin,fecha_estado,fecha_hora_fin,cantidad_accesos,ultimo_ingreso,id_evaluacion,id_candidato,estado,id_funcion) VALUES ('CU002','DEMO2022',3,2,60,CURRENT_DATE - 1,TIME '09:00',CURRENT_DATE+7,CURRENT_DATE - 1,(CURRENT_DATE - 1) + TIME '09:30',2,CURRENT_DATE - 1,'EV-DEMO','CA002','FINALIZADO','FU001');
+INSERT INTO bloque_cuestionario VALUES ('CU002',1,true,(CURRENT_DATE - 1) + TIME '09:15');
+INSERT INTO bloque_cuestionario VALUES ('CU002',2,true,(CURRENT_DATE - 1) + TIME '09:30');
+INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU002',1,'PR001',(CURRENT_DATE - 1) + TIME '09:10','OP002',0,'¿ES CORRECTO OCULTAR EL ESTADO INTERNO?','OP001;1;10;U8ON
 OP002;2;0;Tk8=','FA001','CO001',6);
-INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU002',1,'PR002',CURRENT_TIMESTAMP,'OP004',1,'¿PERMITE REUTILIZAR COMPORTAMIENTO?','OP003;1;10;U8ON
+INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU002',1,'PR002',(CURRENT_DATE - 1) + TIME '09:10','OP004',1,'¿PERMITE REUTILIZAR COMPORTAMIENTO?','OP003;1;10;U8ON
 OP004;2;0;Tk8=','FA001','CO001',6);
-INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU002',1,'PR004',CURRENT_TIMESTAMP,'OP008',2,'¿ES IMPORTANTE ESCUCHAR AL EQUIPO?','OP007;1;10;U8ON
+INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU002',1,'PR004',(CURRENT_DATE - 1) + TIME '09:10','OP008',2,'¿ES IMPORTANTE ESCUCHAR AL EQUIPO?','OP007;1;10;U8ON
 OP008;2;0;Tk8=','FA002','CO002',5);
-INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU002',2,'PR005',CURRENT_TIMESTAMP,'OP010',3,'¿ES ÚTIL COLABORAR CON LOS COMPAÑEROS?','OP009;1;10;U8ON
+INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU002',2,'PR005',(CURRENT_DATE - 1) + TIME '09:25','OP010',3,'¿ES ÚTIL COLABORAR CON LOS COMPAÑEROS?','OP009;1;10;U8ON
 OP010;2;0;Tk8=','FA002','CO002',5);
-INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU002',2,'PR007',CURRENT_TIMESTAMP,'OP014',4,'¿EVITA DUPLICADOS UN SET?','OP013;1;10;U8ON
+INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU002',2,'PR007',(CURRENT_DATE - 1) + TIME '09:25','OP014',4,'¿EVITA DUPLICADOS UN SET?','OP013;1;10;U8ON
 OP014;2;0;Tk8=','FA003','CO001',6);
-INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU002',2,'PR008',CURRENT_TIMESTAMP,'OP016',5,'¿MANTIENE ORDEN UNA LISTA?','OP015;1;10;U8ON
+INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU002',2,'PR008',(CURRENT_DATE - 1) + TIME '09:25','OP016',5,'¿MANTIENE ORDEN UNA LISTA?','OP015;1;10;U8ON
 OP016;2;0;Tk8=','FA003','CO001',6);
-INSERT INTO resultado_cuestionario(id_cuestionario,puntaje_obtenido,puntaje_requerido,cumple_minimos,detalle_puntajes,fecha_calculo) VALUES ('CU002',0,11,false,'RESULTADO DEMO',CURRENT_TIMESTAMP);
+INSERT INTO resultado_cuestionario(id_cuestionario,puntaje_obtenido,puntaje_requerido,cumple_minimos,detalle_puntajes,fecha_calculo) VALUES ('CU002',0,11,false,E'FACTOR;FA001;0\nFACTOR;FA003;0\nCOMPETENCIA;CO001;0.00000000;6\nFACTOR;FA002;0\nCOMPETENCIA;CO002;0.00000000;5\n',(CURRENT_DATE - 1) + TIME '09:30');
 INSERT INTO cuestionario(id_cuestionario,clave_cuestionario,preguntas_por_bloque,preguntas_por_factor,tiempo_limite,fecha_inicio,hora_inicio,fecha_fin,fecha_estado,fecha_hora_fin,cantidad_accesos,ultimo_ingreso,id_evaluacion,id_candidato,estado,id_funcion) VALUES ('CU003','DEMO2023',3,2,60,NULL,NULL,CURRENT_DATE+7,CURRENT_DATE,NULL,0,NULL,'EV-DEMO','CA003','ACTIVO','FU001');
 INSERT INTO bloque_cuestionario VALUES ('CU003',1,false,NULL);
 INSERT INTO bloque_cuestionario VALUES ('CU003',2,false,NULL);
@@ -85,7 +85,7 @@ INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hor
 OP014;2;0;Tk8=','FA003','CO001',6);
 INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU003',2,'PR008',NULL,NULL,5,'¿MANTIENE ORDEN UNA LISTA?','OP015;1;10;U8ON
 OP016;2;0;Tk8=','FA003','CO001',6);
-INSERT INTO cuestionario(id_cuestionario,clave_cuestionario,preguntas_por_bloque,preguntas_por_factor,tiempo_limite,fecha_inicio,hora_inicio,fecha_fin,fecha_estado,fecha_hora_fin,cantidad_accesos,ultimo_ingreso,id_evaluacion,id_candidato,estado,id_funcion) VALUES ('CU004','DEMO2024',3,2,60,CURRENT_DATE - 1,TIME '09:00',CURRENT_DATE+7,CURRENT_DATE,NULL,2,CURRENT_DATE - 1,'EV-DEMO','CA004','INCOMPLETO','FU001');
+INSERT INTO cuestionario(id_cuestionario,clave_cuestionario,preguntas_por_bloque,preguntas_por_factor,tiempo_limite,fecha_inicio,hora_inicio,fecha_fin,fecha_estado,fecha_hora_fin,cantidad_accesos,ultimo_ingreso,id_evaluacion,id_candidato,estado,id_funcion) VALUES ('CU004','DEMO2024',3,2,60,CURRENT_DATE - 1,TIME '09:00',CURRENT_DATE+7,CURRENT_DATE - 1,NULL,2,CURRENT_DATE - 1,'EV-DEMO','CA004','INCOMPLETO','FU001');
 INSERT INTO bloque_cuestionario VALUES ('CU004',1,false,NULL);
 INSERT INTO bloque_cuestionario VALUES ('CU004',2,false,NULL);
 INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU004',1,'PR001',NULL,NULL,0,'¿ES CORRECTO OCULTAR EL ESTADO INTERNO?','OP001;1;10;U8ON
@@ -100,7 +100,7 @@ INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hor
 OP014;2;0;Tk8=','FA003','CO001',6);
 INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU004',2,'PR008',NULL,NULL,5,'¿MANTIENE ORDEN UNA LISTA?','OP015;1;10;U8ON
 OP016;2;0;Tk8=','FA003','CO001',6);
-INSERT INTO cuestionario(id_cuestionario,clave_cuestionario,preguntas_por_bloque,preguntas_por_factor,tiempo_limite,fecha_inicio,hora_inicio,fecha_fin,fecha_estado,fecha_hora_fin,cantidad_accesos,ultimo_ingreso,id_evaluacion,id_candidato,estado,id_funcion) VALUES ('CU005','DEMO2025',3,2,60,NULL,NULL,CURRENT_DATE+7,CURRENT_DATE,NULL,0,NULL,'EV-DEMO','CA005','SIN_CONTESTAR','FU001');
+INSERT INTO cuestionario(id_cuestionario,clave_cuestionario,preguntas_por_bloque,preguntas_por_factor,tiempo_limite,fecha_inicio,hora_inicio,fecha_fin,fecha_estado,fecha_hora_fin,cantidad_accesos,ultimo_ingreso,id_evaluacion,id_candidato,estado,id_funcion) VALUES ('CU005','DEMO2025',3,2,60,NULL,NULL,CURRENT_DATE - 1,CURRENT_DATE,NULL,0,NULL,'EV-DEMO','CA005','SIN_CONTESTAR','FU001');
 INSERT INTO bloque_cuestionario VALUES ('CU005',1,false,NULL);
 INSERT INTO bloque_cuestionario VALUES ('CU005',2,false,NULL);
 INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU005',1,'PR001',NULL,NULL,0,'¿ES CORRECTO OCULTAR EL ESTADO INTERNO?','OP001;1;10;U8ON
@@ -115,12 +115,20 @@ INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hor
 OP014;2;0;Tk8=','FA003','CO001',6);
 INSERT INTO respuesta_candidato(id_cuestionario,nro_bloque,id_pregunta,fecha_hora_respuesta,id_opcion_respuesta,orden_pregunta,enunciado_modelo,opciones_modelo,id_factor_modelo,id_competencia_modelo,minimo_modelo) VALUES ('CU005',2,'PR008',NULL,NULL,5,'¿MANTIENE ORDEN UNA LISTA?','OP015;1;10;U8ON
 OP016;2;0;Tk8=','FA003','CO001',6);
-SELECT setval('seq_candidato', 6, true);
-SELECT setval('seq_competencia', 2, true);
-SELECT setval('seq_factor', 3, true);
-SELECT setval('seq_funcion', 1, true);
-SELECT setval('seq_pregunta', 8, true);
-SELECT setval('seq_opcion_respuesta', 18, true);
-SELECT setval('seq_cuestionario', 5, true);
-UPDATE cuestionario SET fecha_hora_estado = CURRENT_TIMESTAMP WHERE fecha_hora_estado IS NULL;
+-- Reservar los IDs ya insertados; el próximo ID será el siguiente libre.
+ALTER SEQUENCE seq_candidato RESTART WITH 7;
+ALTER SEQUENCE seq_competencia RESTART WITH 3;
+ALTER SEQUENCE seq_factor RESTART WITH 4;
+ALTER SEQUENCE seq_funcion RESTART WITH 2;
+ALTER SEQUENCE seq_pregunta RESTART WITH 9;
+ALTER SEQUENCE seq_opcion_respuesta RESTART WITH 19;
+ALTER SEQUENCE seq_cuestionario RESTART WITH 6;
+-- Fecha y hora de la última transición, coherente con los estados de ejemplo.
+UPDATE cuestionario
+SET fecha_hora_estado = CASE
+    WHEN estado = 'FINALIZADO' THEN fecha_hora_fin
+    WHEN estado = 'INCOMPLETO' THEN fecha_estado + TIME '10:00'
+    ELSE LOCALTIMESTAMP
+END
+WHERE fecha_hora_estado IS NULL;
 COMMIT;

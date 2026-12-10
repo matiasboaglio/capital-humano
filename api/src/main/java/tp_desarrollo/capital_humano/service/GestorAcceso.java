@@ -31,8 +31,12 @@ public class GestorAcceso {
         if (!ldapUrl.isBlank()) return autenticarLDAP(id, password);
         return verificarLocal(consultor.get().getContrasena(), password);
     }
+
     @Transactional(readOnly = true)
-    public boolean autenticar(CredencialesConsultorDTO dto) { return dto != null && autenticar(dto.nombreUsuario(), dto.contrasena()); }
+    public boolean autenticar(CredencialesConsultorDTO dto) { 
+        return dto != null && autenticar(dto.nombreUsuario(), dto.contrasena()); 
+    }
+    
     private boolean autenticarLDAP(String usuario, String clave) {
         if (!ldapUrl.startsWith("ldaps://") || ldapDn.isBlank()) return false;
         Hashtable<String,String> env = new Hashtable<>();
@@ -41,7 +45,8 @@ public class GestorAcceso {
         env.put("com.sun.jndi.ldap.connect.timeout", "5000"); env.put("com.sun.jndi.ldap.read.timeout", "5000");
         try { var ctx = new InitialDirContext(env); ctx.close(); return true; } catch (javax.naming.NamingException e) { return false; }
     }
-    @Transactional
+
+    @Transactional(noRollbackFor = IllegalStateException.class)
     public Optional<String> autenticar(CredencialesCandidatoDTO dto) {
         if (dto == null || dto.tipoDocumento() == null || dto.numeroDocumento() == null || dto.clave() == null) return Optional.empty();
         TipoDocumento tipo;
@@ -49,6 +54,7 @@ public class GestorAcceso {
         if (dto.numeroDocumento().isBlank() || !dto.clave().matches("[A-Za-z0-9]{8}")) return Optional.empty();
         return gestorCuestionarios.autenticar(tipo, dto.numeroDocumento().trim(), dto.clave().trim());
     }
+
     public String sha(String s) {
         try { return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(s.getBytes(StandardCharsets.UTF_8))); }
         catch (java.security.NoSuchAlgorithmException e) { throw new IllegalStateException(e); }

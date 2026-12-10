@@ -296,8 +296,8 @@ public class GestorCuestionarios extends Observable {
         return vencido;
     }
 
-    @Transactional
-    public Optional<String> autenticar(TipoDocumento tipo, String documento, String clave) {
+    @Transactional(noRollbackFor = IllegalStateException.class)
+    public Optional<String> autenticar( TipoDocumento tipo, String documento, String clave) {
 
         Optional<String> encontrado = cuestionarioDAO.idPorCredenciales(
                 tipo.name(),
@@ -309,19 +309,24 @@ public class GestorCuestionarios extends Observable {
 
             Cuestionario q = bloquear(encontrado.get());
 
-            if (q.getCandidato().isEliminado()
-                    || expirarSiCorresponde(q)
-                    || !abierto(q)) {
-
+            if (q.getCandidato().isEliminado()) {
                 return Optional.empty();
             }
 
-            if (q.getCantidadAccesos() >= maxAccesos) {
+            if (q.getCantidadAccesos() >= maxAccesos
+                    && (abierto(q) || q.getEstado() instanceof EstadoIncompleto)) {
+                    
+                if (abierto(q)) {
+                    q.setEstado(new EstadoIncompleto());
+                    q.setFechaEstado(LocalDate.now());
+                    q.setFechaHoraEstado(LocalDateTime.now());
+                }
+            
+                throw new IllegalStateException(
+                    "Se ha superado la cantidad de accesos permitidos");
+            }
 
-                q.setEstado(new EstadoIncompleto());
-                q.setFechaEstado(LocalDate.now());
-                q.setFechaHoraEstado(LocalDateTime.now());
-
+            if (expirarSiCorresponde(q) || !abierto(q)) {
                 return Optional.empty();
             }
 

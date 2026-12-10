@@ -25,13 +25,14 @@ export default function Competencias(){
 
                 const r=await op.ejecutar(
                     ()=>enviar<Competencia>('/competencias',{
-                        codigo,
+                        idCompetencia:null,
                         nombre,
                         descripcion,
                         tipo,
                         detalles,
                         idFactores:[],
-                        funciones:[]
+                        funciones:[],
+                        eliminado:false
                     }),
                     'Competencia creada correctamente'
                 );

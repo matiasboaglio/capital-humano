@@ -54,6 +54,7 @@ public class GestorCompetencias extends Observable {
             );
         };
 
+        competencia.setCodigo(Validaciones.texto(dto.codigo(),"Código",255));
         competencia.setNombre(dto.nombre());
         competencia.setDescripcion(dto.descripcion());
         competencia.setEliminado(false);
@@ -110,7 +111,9 @@ public class GestorCompetencias extends Observable {
             idFactores,
             funciones,
             tipo,
-            detalles
+            detalles,
+            competencia.isEliminado(),
+            competencia.getCodigo()
         );
     }
 

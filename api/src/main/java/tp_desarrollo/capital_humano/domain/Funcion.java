@@ -26,7 +26,7 @@ public class Funcion {
     @Column (name = "empresa", nullable = false)
     private String empresa;
 
-    @Column (name = "fechaFinalizacion", nullable = false)
+    @Column (name = "fechaFinalizacion")
     private LocalDate fechaFinalizacion;
 
     @Column (name = "descripcion", nullable = false)

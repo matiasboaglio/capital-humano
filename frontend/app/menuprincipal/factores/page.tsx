@@ -25,16 +25,19 @@ export default function Factores(){
                 e.preventDefault();
 
                 const r=await op.ejecutar(
-                    ()=>enviar<Factor>('/factores',{
-                        codigo,
-                        nombre,
-                        descripcion,
-                        idCompetencia,
-                        nroOrden:Number(orden),
-                        idPreguntas:[]
-                    }),
-                    'Factor creado correctamente'
-                );
+                ()=>enviar<Factor>('/factores',{
+                    idFactor:null,
+                    codigo,
+                    nombre,
+                    descripcion,
+                    idCompetencia,
+                    nombreCompetencia:null,
+                    nroOrden:Number(orden),
+                    idPreguntas:[],
+                    eliminado:false
+                }),
+                'Factor creado correctamente'
+            );
 
                 if(r){
                     C('');

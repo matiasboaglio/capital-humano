@@ -20,7 +20,7 @@ public interface CandidatoDAO extends JpaRepository<Candidato, String> {
         WHERE c.eliminado = false
         AND (:nombre IS NULL OR LOWER(c.nombre) LIKE LOWER(CONCAT('%', :nombre, '%')))
         AND (:apellido IS NULL OR LOWER(c.apellido) LIKE LOWER(CONCAT('%', :apellido, '%')))
-        AND (:nroCandidato IS NULL OR c.nroDocumento = :nroCandidato)
+        AND (:nroCandidato IS NULL OR c.nroCandidato = :nroCandidato)
     """)
     List<Candidato> buscarCandidatos(
             @Param("nombre") String nombre,

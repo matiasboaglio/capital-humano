@@ -74,11 +74,13 @@ export default function FormularioPregunta({id}:{id?:string}){
                         '/preguntas'+(id?'/'+id:''),
                         {
                             pregunta:{
+                                idPregunta:id??null,
                                 nombre,
                                 enunciado,
                                 descripcion,
                                 idFactor,
-                                idOpcionesRespuesta:seleccion.map(o=>o.idOpcionRespuesta)
+                                idOpcionesRespuesta:seleccion.map(o=>o.idOpcionRespuesta),
+                                eliminado:false
                             },
                             ponderaciones:seleccion.map(o=>({
                                 idOpcionRespuesta:o.idOpcionRespuesta,

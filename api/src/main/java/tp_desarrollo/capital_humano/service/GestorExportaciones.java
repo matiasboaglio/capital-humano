@@ -11,6 +11,7 @@ import tp_desarrollo.capital_humano.patrones.*;
 
 @Service @RequiredArgsConstructor
 public class GestorExportaciones {
+    
     private final GestorCuestionarios gestorCuestionarios;
     private final ExportacionCSV csv;
     private final ExportacionExcel excel;

@@ -27,7 +27,7 @@ export default function MenuLayout({children}:{children:React.ReactNode}){
         <main>
             <div className="fila noimprimir">
                 <strong>Consultor: {usuario}</strong>
-                <a href="/menuprincipal">Inicio</a>
+                <a href="/menuprincipal" className="boton sec">Inicio</a>
                 <button className="sec" onClick={()=>void salir()}>
                     Salir
                 </button>

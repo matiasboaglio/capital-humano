@@ -55,7 +55,7 @@ public class GestorCompetencias extends Observable {
         };
 
         competencia.setCodigo(Validaciones.texto(dto.codigo(),"Código",255));
-        competencia.setNombre(dto.nombre());
+        competencia.setNombre(Validaciones.texto(dto.nombre(),"Nombre",255));
         competencia.setDescripcion(dto.descripcion());
         competencia.setEliminado(false);
 
@@ -160,8 +160,18 @@ public class GestorCompetencias extends Observable {
 
 
     @Transactional
-    public Competencia guardarCompetencia(CompetenciaDTO dto) {
-        return competenciaDAO.save(toEntity(dto));
+    public Competencia guardarCompetencia(CompetenciaDTO dto){
+        Competencia c = toEntity(dto);
+    
+        if(competenciaDAO.existsByCodigoIgnoreCase(c.getCodigo())){
+            throw new IllegalArgumentException("El código de competencia ya existe");
+        }
+    
+        if(competenciaDAO.existsByNombreIgnoreCase(c.getNombre())){
+            throw new IllegalArgumentException("El nombre de competencia ya existe");
+        }
+    
+        return competenciaDAO.save(c);
     }
 
     @Transactional(readOnly = true)

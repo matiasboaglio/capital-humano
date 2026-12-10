@@ -14,6 +14,6 @@ public class RegistroObservadores {
 
     @PostConstruct
     public void registrar() {
-        preguntas.addObserver(auditoria)
+        preguntas.addObserver(auditoria);
     }
 }

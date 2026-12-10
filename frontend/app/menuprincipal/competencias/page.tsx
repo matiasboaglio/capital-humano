@@ -26,6 +26,7 @@ export default function Competencias(){
                 const r=await op.ejecutar(
                     ()=>enviar<Competencia>('/competencias',{
                         idCompetencia:null,
+                        codigo,
                         nombre,
                         descripcion,
                         tipo,

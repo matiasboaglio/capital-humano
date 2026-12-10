@@ -8,7 +8,9 @@ export async function api<T>(ruta: string, opciones: RequestInit = {}): Promise<
         cache: 'no-store'
     });
     if (!r.ok) {
-        let mensaje = `Error ${r.status}`;
+        let mensaje = r.status === 500
+            ? 'Error 500: Ocurrió un error interno del servidor. Intente nuevamente.'
+            : `Error ${r.status}`;
         try {
             const e = await r.json();
             mensaje = e.mensaje || e.detail || mensaje;

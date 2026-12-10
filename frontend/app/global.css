@@ -1,0 +1,234 @@
+*{box-sizing:border-box}
+:root{
+    --azul:#183b53;
+    --verde:#176e68;
+    --gris:#64748b;
+    --fondo:#f2f5f7;
+    --borde:#d7e1e7;
+    --texto:#152b3b
+}
+body{
+    margin:0;
+    background:var(--fondo);
+    color:var(--texto);
+    font:15px/1.55 system-ui,sans-serif
+}
+.marca{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:18px max(5vw,24px);
+    background:var(--azul);
+    color:white
+}
+.marca a{
+    color:white;
+    text-decoration:none;
+    font-size:24px;
+    font-weight:750
+}
+.marca span{color:#8ce0cc}
+.marca small{color:#c3d4df}
+main{
+    max-width:1160px;
+    margin:32px auto;
+    padding:0 20px
+}
+h1{
+    font-size:30px;
+    line-height:1.2;
+    margin:0 0 12px
+}
+h2{
+    font-size:20px;
+    margin:0 0 12px
+}
+h3{font-size:17px}
+p{margin:8px 0 16px}
+.sub{color:var(--gris)}
+.panel{
+    background:white;
+    border:1px solid var(--borde);
+    border-radius:12px;
+    padding:24px;
+    margin:16px 0;
+    box-shadow:0 2px 8px #183b5308
+}
+.grilla{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:16px
+}
+.fila{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    flex-wrap:wrap
+}
+.acciones{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:18px
+}
+.acciones>*{margin:0}
+label{
+    display:block;
+    font-weight:600;
+    font-size:14px;
+    margin:6px 0
+}
+input,select,textarea{
+    font:inherit;
+    display:block;
+    width:100%;
+    padding:9px 11px;
+    border:1px solid #aabdc9;
+    border-radius:6px;
+    background:white;
+    color:var(--texto);
+    margin:5px 0 12px
+}
+input[type=checkbox],input[type=radio]{
+    display:inline-block;
+    width:auto;
+    margin:0 8px 0 0;
+    accent-color:var(--verde)
+}
+textarea{
+    min-height:90px;
+    resize:vertical
+}
+button,.boton{
+    border:0;
+    background:var(--verde);
+    color:white;
+    font:inherit;
+    font-weight:650;
+    padding:10px 16px;
+    display:inline-block;
+    border-radius:7px;
+    cursor:pointer;
+    text-decoration:none
+}
+button:hover,.boton:hover{filter:brightness(.92)}
+button:disabled{
+    opacity:.5;
+    cursor:not-allowed
+}
+.sec{
+    background:#e7eef2;
+    color:var(--azul)
+}
+.peligro{background:#a43636}
+.aviso{
+    padding:12px 16px;
+    border-left:4px solid var(--verde);
+    background:#e9f5ef;
+    margin:12px 0;
+    white-space:pre-wrap
+}
+.error{
+    border-left-color:#a43636;
+    background:#fbeceb;
+    color:#812525
+}
+.tabla{
+    overflow-x:auto;
+    margin-top:14px
+}
+table{
+    width:100%;
+    border-collapse:collapse;
+    background:white
+}
+th,td{
+    text-align:left;
+    padding:10px 12px;
+    border-bottom:1px solid var(--borde);
+    vertical-align:top
+}
+th{
+    background:#eaf1f5;
+    font-size:13px
+}
+td button{padding:7px 10px}
+.menu{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin:12px 0 24px
+}
+.menu a{
+    font-weight:600;
+    text-decoration:none;
+    color:var(--azul);
+    border:1px solid var(--borde);
+    background:white;
+    padding:7px 11px;
+    border-radius:6px
+}
+.tarjeta{
+    display:block;
+    background:white;
+    border:1px solid var(--borde);
+    border-radius:10px;
+    padding:20px;
+    text-decoration:none;
+    color:var(--azul)
+}
+.tarjeta strong{font-size:18px}
+.tarjeta p{
+    color:var(--gris);
+    margin:5px 0
+}
+.login{max-width:520px}
+.numero{
+    font-size:28px;
+    font-weight:750;
+    color:var(--verde)
+}
+.radio{
+    display:flex;
+    align-items:center;
+    font-weight:400;
+    padding:8px;
+    border-bottom:1px solid var(--borde)
+}
+footer{
+    text-align:center;
+    color:var(--gris);
+    padding:30px
+}
+a{color:#14656a}
+:focus-visible{
+    outline:3px solid #e2a943;
+    outline-offset:2px
+}
+.paso{
+    color:var(--verde);
+    font-weight:700
+}
+@media(max-width:600px){
+    .marca{
+        align-items:flex-start;
+        flex-direction:column;
+        gap:3px
+    }
+    .panel{padding:15px}
+    main{margin-top:20px}
+    h1{font-size:25px}
+}
+@media print{
+    .marca,.menu,button,footer,.noimprimir{display:none!important}
+    body{background:white}
+    main{
+        max-width:none;
+        margin:0;
+        padding:0
+    }
+    .panel{
+        border:0;
+        box-shadow:none
+    }
+}

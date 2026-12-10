@@ -28,11 +28,18 @@ export default function AltaPuesto(){
 
                 const r=await op.ejecutar(
                     ()=>enviar<Puesto>('/puestos',{
+                        idFuncion:null,
                         codigo,
                         nombre,
                         empresa,
                         descripcion,
-                        competencias:Object.entries(valores).map(([idCompetencia,p])=>({idCompetencia,ponderacion:Number(p)}))
+                        fechaFinalizacion:null,
+                        eliminado:false,
+                        competencias:Object.entries(valores).map(([idCompetencia,p])=>({
+                            idFuncion:null,
+                            idCompetencia,
+                            ponderacion:Number(p)
+                        }))
                     }),
                     'Puesto creado correctamente'
                 );

@@ -12,7 +12,6 @@ import tp_desarrollo.capital_humano.repository.PreguntaDAO;
 import tp_desarrollo.capital_humano.patrones.Observer;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-import static org.mockito.ArgumentMatchers.*;
 
 @ExtendWith(MockitoExtension.class)
 class GestorPreguntasTest {

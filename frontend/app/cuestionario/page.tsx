@@ -51,8 +51,13 @@ export default function Completar(){
                         <form onSubmit={async e=>{
                             e.preventDefault();
 
+                            if(q.preguntas.some(p=>!respuestas[p.idPregunta])){
+                                op.setError('Debe contestar todas las preguntas para avanzar');
+                                return;
+                            }
+                        
                             const r=await op.ejecutar(()=>enviar<Cuestionario>('/micuestionario/responder',{nroBloque:q.nroBloque,respuestas}));
-
+                        
                             if(r){
                                 Q(r);
                                 R({});
@@ -66,7 +71,6 @@ export default function Completar(){
                                         <label className="radio" key={o.idOpcionRespuesta}>
                                             <input
                                                 type="radio"
-                                                required
                                                 name={p.idPregunta}
                                                 value={o.idOpcionRespuesta}
                                                 checked={respuestas[p.idPregunta]===o.idOpcionRespuesta}

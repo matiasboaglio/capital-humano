@@ -48,4 +48,17 @@ public class ExportacionExcel implements EstrategiaExportacion {
             wb.write(os);
         } catch (IOException e) { throw new IllegalStateException("Error al exportar XLS", e); }
     }
+
+    @Override
+    public boolean admiteFormato(String formato) {
+        return "xls".equalsIgnoreCase(formato)
+            || "xlsx".equalsIgnoreCase(formato);
+    }
+
+    @Override
+    public String obtenerTipoMime(String formato) {
+        return "xls".equalsIgnoreCase(formato)
+                ? "application/vnd.ms-excel"
+                : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    }
 }

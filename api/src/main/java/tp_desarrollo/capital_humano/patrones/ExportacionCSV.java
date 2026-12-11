@@ -35,4 +35,14 @@ public class ExportacionCSV implements EstrategiaExportacion {
         if (s.matches("^[=+@\\-].*")) s = "'" + s;
         return "\"" + s.replace("\"", "\"\"") + "\"";
     }
+
+    @Override
+    public boolean admiteFormato(String formato) {
+        return "csv".equalsIgnoreCase(formato);
+    }
+
+    @Override
+    public String obtenerTipoMime(String formato) {
+        return "text/csv";
+    }
 }

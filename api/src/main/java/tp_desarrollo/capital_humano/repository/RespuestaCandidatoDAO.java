@@ -9,5 +9,4 @@ import java.util.Optional;
 public interface RespuestaCandidatoDAO extends JpaRepository<RespuestaCandidato, RespuestaCandidatoId> {
     List<RespuestaCandidato> findByIdCuestionario(String idCuestionario);
     List<RespuestaCandidato> findByIdCuestionarioAndNroBloque(String idCuestionario, Integer nroBloque);
-    Optional<RespuestaCandidato> findByIdCuestionarioAndNroBloqueAndPregunta_IdPregunta(String idCuestionario, Integer nroBloque, String idPregunta);
 }

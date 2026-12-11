@@ -69,8 +69,36 @@ export default function Competencias(){
         </section>
 
         <Tabla
-            columnas={['Código','Nombre','Tipo','Descripción']}
-            filas={d.datos.map(c=>[c.codigo,c.nombre,c.tipo,c.descripcion])}
+            columnas={['Código','Nombre','Tipo','Descripción','Acciones']}
+            filas={d.datos.map(c=>[
+                c.codigo,
+                c.nombre,
+                c.tipo,
+                c.descripcion,
+                <button
+                    key={c.idCompetencia}
+                    type="button"
+                    className="peligro"
+                    disabled={op.ocupado}
+                    onClick={async()=>{
+                        if(!window.confirm(
+                            '¿Desea eliminar la competencia '+c.nombre+'?'
+                        )) return;
+                    
+                        await op.ejecutar(async()=>{
+                            await api<void>('/competencias/'+c.idCompetencia,{
+                                method:'DELETE'
+                            });
+                        
+                            d.setDatos(actual=>actual.filter(
+                                x=>x.idCompetencia!==c.idCompetencia
+                            ));
+                        },'Competencia eliminada correctamente');
+                    }}
+                >
+                    Eliminar
+                </button>
+            ])}
         />
     </>
 }

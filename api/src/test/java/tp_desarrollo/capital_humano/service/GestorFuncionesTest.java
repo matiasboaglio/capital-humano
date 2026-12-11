@@ -9,13 +9,18 @@ import tp_desarrollo.capital_humano.domain.*;
 import tp_desarrollo.capital_humano.dto.*;
 import tp_desarrollo.capital_humano.repository.FuncionDAO;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+import tp_desarrollo.capital_humano.patrones.Observer;
+import tp_desarrollo.capital_humano.patrones.EventoAuditoria;
+import tp_desarrollo.capital_humano.enums.TipoModificacion;
 
 @ExtendWith(MockitoExtension.class)
 class GestorFuncionesTest {
 
     @Mock FuncionDAO dao;
     @InjectMocks GestorFunciones gestor;
+    @Mock Observer observador;
 
     private FuncionDTO datos(){
         return new FuncionDTO(null,"analista","empresa",LocalDate.now(),"perfil",List.of(),false,"P1");
@@ -147,5 +152,94 @@ class GestorFuncionesTest {
         var r = gestor.buscar(new FuncionCodigoNombreEmpresaDTO("","programador",""));
 
         assertTrue(r.isEmpty());
+    }
+
+    @Test
+    void eliminaFuncionYNotificaObservador(){
+        Funcion f = funcion();
+
+        gestor.addObserver(observador);
+
+        when(dao.findByIdFuncionAndEliminadoFalse("FU001"))
+            .thenReturn(Optional.of(f));
+
+        when(dao.tieneEvaluaciones("FU001"))
+            .thenReturn(false);
+
+        gestor.eliminarFuncion("FU001","CONSULTOR");
+
+        assertTrue(f.isEliminado());
+
+        verify(dao).save(f);
+
+        ArgumentCaptor<EventoAuditoria> captor =
+            ArgumentCaptor.forClass(EventoAuditoria.class);
+
+        verify(observador).update(captor.capture());
+
+        EventoAuditoria evento = captor.getValue();
+
+        assertEquals("FUNCION",evento.nombreEntidad());
+        assertEquals("FU001",evento.idEntidadAfectada());
+        assertEquals(TipoModificacion.ELIMINACION,evento.accion());
+        assertEquals("ANALISTA",evento.descripcion());
+        assertEquals("CONSULTOR",evento.idConsultor());
+        assertNotNull(evento.fechaHora());
+    }
+
+    @Test
+    void rechazaEliminarFuncionConEvaluaciones(){
+        Funcion f = funcion();
+
+        gestor.addObserver(observador);
+
+        when(dao.findByIdFuncionAndEliminadoFalse("FU001"))
+            .thenReturn(Optional.of(f));
+
+        when(dao.tieneEvaluaciones("FU001"))
+            .thenReturn(true);
+
+        assertThrows(IllegalStateException.class,
+            ()->gestor.eliminarFuncion("FU001","CONSULTOR"));
+
+        assertFalse(f.isEliminado());
+
+        verify(dao,never()).save(any(Funcion.class));
+        verifyNoInteractions(observador);
+    }
+
+    @Test
+    void rechazaEliminarFuncionSinConsultor(){
+        Funcion f = funcion();
+
+        gestor.addObserver(observador);
+
+        when(dao.findByIdFuncionAndEliminadoFalse("FU001"))
+            .thenReturn(Optional.of(f));
+
+        when(dao.tieneEvaluaciones("FU001"))
+            .thenReturn(false);
+
+        assertThrows(IllegalArgumentException.class,
+            ()->gestor.eliminarFuncion("FU001",null));
+
+        assertFalse(f.isEliminado());
+
+        verify(dao,never()).save(any(Funcion.class));
+        verifyNoInteractions(observador);
+    }
+
+    @Test
+    void rechazaEliminarFuncionInexistente(){
+        gestor.addObserver(observador);
+    
+        when(dao.findByIdFuncionAndEliminadoFalse("FU999"))
+            .thenReturn(Optional.empty());
+    
+        assertThrows(IllegalArgumentException.class,
+            ()->gestor.eliminarFuncion("FU999","CONSULTOR"));
+        
+        verify(dao,never()).save(any(Funcion.class));
+        verifyNoInteractions(observador);
     }
 }

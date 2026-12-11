@@ -3,7 +3,9 @@ package tp_desarrollo.capital_humano.service;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
-
+import java.time.LocalDateTime;
+import tp_desarrollo.capital_humano.enums.TipoModificacion;
+import tp_desarrollo.capital_humano.patrones.EventoAuditoria;
 import org.hibernate.Hibernate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -197,4 +199,32 @@ public class GestorCompetencias extends Observable {
         return toDTO(guardarCompetencia(dto));
     }
 
+    @Transactional
+    public void eliminarCompetencia(String idCompetencia, String consultor) {
+        Competencia c = buscarPorId(idCompetencia);
+
+        if (!c.getFactores().isEmpty() || !c.getFunciones().isEmpty()) {
+            throw new IllegalStateException(
+                "La competencia " + c.getNombre() +
+                " está siendo usada en la base de datos y no puede eliminarse"
+            );
+        }
+
+        if (consultor == null || consultor.isBlank()) {
+            throw new IllegalArgumentException(
+                "Debe identificarse el consultor responsable");
+        }
+
+        c.setEliminado(true);
+        competenciaDAO.save(c);
+
+        notifyObservers(new EventoAuditoria(
+            "COMPETENCIA",
+            c.getIdCompetencia(),
+            TipoModificacion.ELIMINACION,
+            c.getNombre(),
+            consultor,
+            LocalDateTime.now()
+        ));
+    }
 }

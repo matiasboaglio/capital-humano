@@ -10,6 +10,7 @@ import tp_desarrollo.capital_humano.dto.*;
 import tp_desarrollo.capital_humano.enums.*;
 import tp_desarrollo.capital_humano.repository.CandidatoDAO;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -30,9 +31,10 @@ class GestorCandidatosTest {
         var c = new Candidato();
         var d = new Candidato();
         
+        when(dao.findByNroCandidato("N1")).thenReturn(Optional.empty());
         when(dao.findByNroCandidato("N2")).thenReturn(Optional.of(c));
         when(dao.findByNroCandidato("N3")).thenReturn(Optional.of(d));
-        
+
         var r=gestor.importar(CAB+fila("N1","False")
             + fila("N2","False")+fila("N3","True"));
         

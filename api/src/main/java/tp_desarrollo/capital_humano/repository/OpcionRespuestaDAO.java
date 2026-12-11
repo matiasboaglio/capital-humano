@@ -13,7 +13,8 @@ public interface OpcionRespuestaDAO extends JpaRepository<OpcionRespuesta, Strin
     List<OpcionRespuesta> findByEliminadoFalse();
     List<OpcionRespuesta> findByNombreContainingIgnoreCaseAndEliminadoFalse(String nombre);
     Optional<OpcionRespuesta> findByIdOpcionRespuestaAndEliminadoFalse(String idOpcionRespuesta);
-    
+    List<OpcionRespuesta> findByNombreIgnoreCaseAndEliminadoFalse(String nombre);
+
     @Query(value = """
         SELECT * FROM opcion_respuesta
         WHERE id_pregunta IS NULL AND eliminado = false
@@ -29,4 +30,11 @@ public interface OpcionRespuestaDAO extends JpaRepository<OpcionRespuesta, Strin
     Optional<OpcionRespuesta> buscarDisponiblePorId(@Param("id") String id);
 
     boolean existsByNombreIgnoreCase(String nombre);
+
+    @Query("""
+    SELECT CASE WHEN COUNT(p) > 0 THEN true ELSE false END
+    FROM Pregunta p JOIN p.opcionesRespuesta o
+    WHERE o.idOpcionRespuesta = :id
+    """)
+    boolean tienePreguntasAsociadas(@Param("id") String id);
 }

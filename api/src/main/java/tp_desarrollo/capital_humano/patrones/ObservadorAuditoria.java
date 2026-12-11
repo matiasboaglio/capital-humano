@@ -19,8 +19,14 @@ public class ObservadorAuditoria implements Observer {
     @Override
     @Transactional
     public void update(EventoAuditoria e) {
-        if (e == null || e.idConsultor() == null) {
-            return;
+        if (e == null) {
+            throw new IllegalArgumentException(
+                "El evento de auditoría no puede ser nulo");
+        }
+        
+        if (e.idConsultor() == null || e.idConsultor().isBlank()) {
+            throw new IllegalArgumentException(
+                "Debe identificarse el consultor responsable");
         }
 
         Consultor consultor = gestorAcceso.buscarConsultor(e.idConsultor().trim().toUpperCase(java.util.Locale.ROOT));

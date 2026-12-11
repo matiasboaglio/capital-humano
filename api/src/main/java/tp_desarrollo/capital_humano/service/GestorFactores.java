@@ -8,7 +8,9 @@ import tp_desarrollo.capital_humano.domain.Pregunta;
 import tp_desarrollo.capital_humano.dto.FactorDTO;
 import tp_desarrollo.capital_humano.patrones.Observable;
 import tp_desarrollo.capital_humano.repository.FactorDAO;
-
+import java.time.LocalDateTime;
+import tp_desarrollo.capital_humano.enums.TipoModificacion;
+import tp_desarrollo.capital_humano.patrones.EventoAuditoria;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -98,4 +100,44 @@ public class GestorFactores extends Observable {
     public FactorDTO alta(FactorDTO dto) {
         return toDTO(guardar(dto));
     }
+
+    @Transactional
+    public void eliminarFactor(String idFactor, String consultor) {
+        Factor f = buscarPorId(idFactor);
+
+        if (consultor == null || consultor.isBlank()) {
+            throw new IllegalArgumentException(
+                "Debe identificarse el consultor responsable");
+        }
+
+        LocalDateTime fechaHora = LocalDateTime.now();
+
+        for (Pregunta p : f.getPreguntas()) {
+            if (!p.isEliminado()) {
+                p.setEliminado(true);
+
+                notifyObservers(new EventoAuditoria(
+                    "PREGUNTA",
+                    p.getIdPregunta(),
+                    TipoModificacion.ELIMINACION,
+                    p.getNombre(),
+                    consultor,
+                    fechaHora
+                ));
+            }
+        }
+
+        f.setEliminado(true);
+        factorDAO.save(f);
+
+        notifyObservers(new EventoAuditoria(
+            "FACTOR",
+            f.getIdFactor(),
+            TipoModificacion.ELIMINACION,
+            f.getNombre(),
+            consultor,
+            fechaHora
+        ));
+    }
+
 }

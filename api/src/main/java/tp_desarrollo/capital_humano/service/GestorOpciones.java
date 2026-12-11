@@ -3,12 +3,13 @@ package tp_desarrollo.capital_humano.service;
 import java.util.*;
 import java.math.BigDecimal;
 import tp_desarrollo.capital_humano.dto.*;
-
+import java.time.LocalDateTime;
+import tp_desarrollo.capital_humano.enums.TipoModificacion;
+import tp_desarrollo.capital_humano.patrones.EventoAuditoria;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import tp_desarrollo.capital_humano.domain.OpcionRespuesta;
-import tp_desarrollo.capital_humano.dto.OpcionRespuestaDTO;
 import tp_desarrollo.capital_humano.repository.OpcionRespuestaDAO;
 import tp_desarrollo.capital_humano.patrones.Observable;
 
@@ -107,4 +108,59 @@ public class GestorOpciones extends Observable {
                         .map(o -> new OpcionRespuestaOrdenDescripcionDTO(o.getOrden(), o.getDescripcion())).toList())).toList();
     }
 
+    @Transactional
+    public void eliminarOpcionRespuesta(String idOpcion, String consultor) {
+        OpcionRespuesta o = buscarPorId(idOpcion);
+
+        if (opRtaDAO.tienePreguntasAsociadas(idOpcion)) {
+            throw new IllegalStateException(
+                "La opción de respuesta " + o.getNombre() +
+                " está siendo usada en la base de datos y no puede eliminarse");
+        }
+
+        if (consultor == null || consultor.isBlank()) {
+            throw new IllegalArgumentException(
+                "Debe identificarse el consultor responsable");
+        }
+
+        o.setEliminado(true);
+        opRtaDAO.save(o);
+
+        notifyObservers(new EventoAuditoria(
+            "OPCION_RESPUESTA",
+            o.getIdOpcionRespuesta(),
+            TipoModificacion.ELIMINACION,
+            o.getNombre(),
+            consultor,
+            LocalDateTime.now()
+        ));
+    }
+
+    @Transactional
+    public void eliminarGrupo(String nombre, String consultor) {
+        Validaciones.requeridos(
+            "Nombre", nombre,
+            "Consultor", consultor
+        );
+
+        List<OpcionRespuesta> opciones =
+            opRtaDAO.findByNombreIgnoreCaseAndEliminadoFalse(nombre);
+
+        if (opciones.isEmpty()) {
+            throw new IllegalArgumentException(
+                "El grupo de opciones no existe o ya está eliminado");
+        }
+
+        for (OpcionRespuesta o : opciones) {
+            if (opRtaDAO.tienePreguntasAsociadas(o.getIdOpcionRespuesta())) {
+                throw new IllegalStateException(
+                    "El grupo de opciones " + nombre +
+                    " está siendo usado en la base de datos y no puede eliminarse");
+            }
+        }
+
+        for (OpcionRespuesta o : opciones) {
+            eliminarOpcionRespuesta(o.getIdOpcionRespuesta(), consultor);
+        }
+    }
 }

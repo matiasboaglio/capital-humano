@@ -2,7 +2,7 @@
 
 import {useState} from 'react';
 import {Aviso,Campo,Seleccion,Tabla,useDatos,useOperacion} from '../../componentes';
-import {enviar} from '../../servicio';
+import {enviar,api} from '../../servicio';
 import type {Competencia,Factor} from '../../dominio';
 
 export default function Factores(){
@@ -73,11 +73,40 @@ export default function Factores(){
         </section>
 
         <Tabla
-            columnas={['Competencia','Código','Nombre','Orden']}
+            columnas={['Competencia','Código','Nombre','Orden','Acciones']}
             filas={d.datos
                 .filter(f=>!idCompetencia||f.idCompetencia===idCompetencia)
                 .sort((a,b)=>a.nroOrden-b.nroOrden)
-                .map(f=>[f.nombreCompetencia,f.codigo,f.nombre,f.nroOrden])}
+                .map(f=>[
+                    f.nombreCompetencia,
+                    f.codigo,
+                    f.nombre,
+                    f.nroOrden,
+                    <button
+                        key={f.idFactor}
+                        type="button"
+                        className="peligro"
+                        disabled={op.ocupado}
+                        onClick={async()=>{
+                            if(!window.confirm(
+                                '¿Desea eliminar el factor '+f.nombre+'?\n\n'+
+                                'También se eliminarán todas sus preguntas asociadas.'
+                            )) return;
+                        
+                            await op.ejecutar(async()=>{
+                                await api<void>('/factores/'+f.idFactor,{
+                                    method:'DELETE'
+                                });
+                            
+                                d.setDatos(actual=>actual.filter(
+                                    x=>x.idFactor!==f.idFactor
+                                ));
+                            },'Factor y preguntas asociadas eliminados correctamente');
+                        }}
+                    >
+                        Eliminar
+                    </button>
+                ])}
         />
     </>
 }

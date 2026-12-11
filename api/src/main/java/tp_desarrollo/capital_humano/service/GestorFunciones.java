@@ -7,6 +7,9 @@ import lombok.RequiredArgsConstructor;
 import tp_desarrollo.capital_humano.domain.Funcion;
 import tp_desarrollo.capital_humano.dto.*;
 import tp_desarrollo.capital_humano.repository.FuncionDAO;
+import java.time.LocalDateTime;
+import tp_desarrollo.capital_humano.enums.TipoModificacion;
+import tp_desarrollo.capital_humano.patrones.EventoAuditoria;
 
 @Service
 @RequiredArgsConstructor
@@ -44,5 +47,34 @@ public class GestorFunciones extends Observable {
         return funcionDAO.findByEliminadoFalse().stream().filter(
                         f -> Validaciones.contiene(f.getCodigo(), filtro.codigo()) && Validaciones.contiene(f.getNombre(), filtro.nombre()) && Validaciones.contiene(f.getEmpresa(), filtro.empresa()))
                 .map(this::toDTO).toList();
+    }
+    
+    @Transactional
+    public void eliminarFuncion(String idFuncion, String consultor) {
+        Funcion f = buscarPorId(idFuncion);
+    
+        if (funcionDAO.tieneEvaluaciones(idFuncion)) {
+            throw new IllegalStateException(
+                "El puesto " + f.getNombre() +
+                " está siendo usado en la base de datos y no puede eliminarse"
+            );
+        }
+    
+        if (consultor == null || consultor.isBlank()) {
+            throw new IllegalArgumentException(
+                "Debe identificarse el consultor responsable");
+        }
+    
+        f.setEliminado(true);
+        funcionDAO.save(f);
+    
+        notifyObservers(new EventoAuditoria(
+            "FUNCION",
+            f.getIdFuncion(),
+            TipoModificacion.ELIMINACION,
+            f.getNombre(),
+            consultor,
+            LocalDateTime.now()
+        ));
     }
 }

@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tp_desarrollo.capital_humano.dto.*;
 import tp_desarrollo.capital_humano.service.*;
+import jakarta.servlet.http.HttpSession;
 
 @RestController
 @RequestMapping("/api/puestos")
@@ -25,5 +26,10 @@ public class PuestosController {
     @PostMapping
     public FuncionDTO alta(@RequestBody FuncionDTO dto) {
         return puestos.alta(dto);
+    }
+
+    @DeleteMapping("/{id}")
+    public void eliminar(@PathVariable String id, HttpSession sesion) {
+        funciones.eliminarFuncion(id, (String) sesion.getAttribute("id"));
     }
 }

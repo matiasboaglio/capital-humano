@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tp_desarrollo.capital_humano.dto.*;
 import tp_desarrollo.capital_humano.service.GestorCompetencias;
+import jakarta.servlet.http.HttpSession;
 
 @RestController
 @RequestMapping("/api/competencias")
@@ -26,5 +27,10 @@ public class CompetenciasController {
     @PostMapping
     public CompetenciaDTO alta(@RequestBody CompetenciaDTO dto){
         return gestor.alta(dto);
+    }
+
+    @DeleteMapping("/{id}")
+    public void eliminar(@PathVariable String id, HttpSession sesion) {
+        gestor.eliminarCompetencia(id, (String) sesion.getAttribute("id"));
     }
 }

@@ -96,14 +96,21 @@ public class GestorPreguntas extends Observable {
 
     @Transactional
     public void eliminarPregunta(String idPregunta,String consultor){
+    
         Pregunta p = buscarPorId(idPregunta);
-
-        int registrosAfectados = preguntaDAO.eliminarLogicamente(idPregunta);
-
-        if(registrosAfectados == 0){
-            throw new IllegalArgumentException("La pregunta no existe o ya está eliminada");
+    
+        if(consultor == null || consultor.isBlank()){
+            throw new IllegalArgumentException(
+                "Debe identificarse el consultor responsable");
         }
-
+    
+        int registrosAfectados = preguntaDAO.eliminarLogicamente(idPregunta);
+    
+        if(registrosAfectados == 0){
+            throw new IllegalArgumentException(
+                "La pregunta no existe o ya está eliminada");
+        }
+    
         auditar(p,TipoModificacion.ELIMINACION,consultor);
     }
 

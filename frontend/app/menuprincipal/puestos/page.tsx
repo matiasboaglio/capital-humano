@@ -36,14 +36,42 @@ export default function Puestos(){
                     <Campo nombre="Empresa" valor={empresa} cambiar={E} requerido={false}/>
                 </div>
 
-                <Aviso error={op.error}/>
+                <Aviso error={op.error} mensaje={op.mensaje}/>
 
                 <button disabled={op.ocupado}>Buscar</button>
             </form>
 
             <Tabla
-                columnas={['Código','Puesto','Empresa','Competencias']}
-                filas={puestos.map(p=>[p.codigo,p.nombre,p.empresa,p.competencias.length])}
+                columnas={['Código','Puesto','Empresa','Competencias','Acciones']}
+                filas={puestos.map(p=>[
+                    p.codigo,
+                    p.nombre,
+                    p.empresa,
+                    p.competencias.length,
+                    <button
+                        key={p.idFuncion}
+                        type="button"
+                        className="peligro"
+                        disabled={op.ocupado}
+                        onClick={async()=>{
+                            if(!window.confirm(
+                                '¿Desea eliminar el puesto '+p.nombre+'?'
+                            )) return;
+                        
+                            await op.ejecutar(async()=>{
+                                await api<void>('/puestos/'+p.idFuncion,{
+                                    method:'DELETE'
+                                });
+                            
+                                P(actual=>actual.filter(
+                                    x=>x.idFuncion!==p.idFuncion
+                                ));
+                            },'Puesto eliminado correctamente');
+                        }}
+                    >
+                        Eliminar
+                    </button>
+                ])}
             />
         </section>
     </>

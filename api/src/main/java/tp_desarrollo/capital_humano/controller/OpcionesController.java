@@ -6,6 +6,7 @@ import tp_desarrollo.capital_humano.dto.OpcionRespuestaDTO;
 import tp_desarrollo.capital_humano.dto.OpcionRespuestaGrupoDTO;
 import tp_desarrollo.capital_humano.dto.OpcionRespuestaNombreDTO;
 import tp_desarrollo.capital_humano.service.GestorOpciones;
+import jakarta.servlet.http.HttpSession;
 
 import java.util.List;
 
@@ -26,5 +27,10 @@ public class OpcionesController {
     @PostMapping
     public List<OpcionRespuestaDTO> alta(@RequestBody OpcionRespuestaGrupoDTO dto) {
         return gestor.altaGrupo(dto);
+    }
+
+    @DeleteMapping("/grupos")
+    public void eliminarGrupo(@RequestParam String nombre, HttpSession sesion) {
+        gestor.eliminarGrupo(nombre, (String) sesion.getAttribute("id"));
     }
 }

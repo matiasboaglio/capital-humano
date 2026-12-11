@@ -13,11 +13,10 @@ import tp_desarrollo.capital_humano.domain.*;
 import tp_desarrollo.capital_humano.dto.*;
 import tp_desarrollo.capital_humano.enums.TipoDocumento;
 import tp_desarrollo.capital_humano.repository.*;
-import tp_desarrollo.capital_humano.patrones.Observable;
 
 @Service
 @RequiredArgsConstructor
-public class GestorCuestionarios extends Observable {
+public class GestorCuestionarios {
 
     private final CuestionarioDAO cuestionarioDAO;
     private final BloqueCuestionarioDAO bloqueCuestionarioDAO;

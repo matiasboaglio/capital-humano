@@ -2,7 +2,7 @@
 import {useEffect,useState} from 'react';
 import {Aviso,Campo,Seleccion,useDatos,useOperacion} from '../../componentes';
 import {api,enviar} from '../../servicio';
-import type {Competencia,Factor,Opcion,Pregunta} from '../../dominio';
+import type {Competencia,Factor,Opcion,Pregunta,PreguntaGeneradaIA} from '../../dominio';
 
 export default function FormularioPregunta({id}:{id?:string}){
 
@@ -20,6 +20,10 @@ export default function FormularioPregunta({id}:{id?:string}){
     const [puntos,P] = useState<Record<string,string>>({});
     const [cargado,L] = useState(!id);
     const op = useOperacion();
+    const [mostrarIA,setMostrarIA] = useState(false);
+    const [competenciaIA,setCompetenciaIA] = useState('');
+    const [factorIA,setFactorIA] = useState('');
+    const opIA = useOperacion();
 
     useEffect(()=>{
         if(id){
@@ -56,6 +60,45 @@ export default function FormularioPregunta({id}:{id?:string}){
 
     const suma = seleccion.reduce((a,o)=>
         a+Number(puntos[o.idOpcionRespuesta]||0),0);
+
+    async function generarPreguntaIA(){
+        if(!competenciaIA || !factorIA){
+            opIA.setError('Debe seleccionar una competencia y un factor');
+            return;
+        }
+
+        const r = await opIA.ejecutar(()=>
+            enviar<PreguntaGeneradaIA>('/preguntas/generar',{
+                idCompetencia:competenciaIA,
+                idFactor:factorIA
+            })
+        );
+
+        if(r){
+            if(!grupos.includes(r.grupoOpcionesRespuesta)){
+                opIA.setError('El grupo de opciones generado no está disponible');
+                return;
+            }
+
+            C(competenciaIA);
+            F(factorIA);
+            N(r.nombre.toUpperCase());
+            E(r.enunciado.toUpperCase());
+            D((r.descripcion||'').toUpperCase());
+            G(r.grupoOpcionesRespuesta);
+
+            P(Object.fromEntries(todas
+                .filter(o=>o.nombre===r.grupoOpcionesRespuesta)
+                .map(o=>[
+                    o.idOpcionRespuesta,
+                    String(o.puntaje||0)
+                ])
+            ));
+
+            setMostrarIA(false);
+            op.setError('');
+        }
+    }
 
     return (
         <>
@@ -157,18 +200,14 @@ export default function FormularioPregunta({id}:{id?:string}){
                         <button
                             type="button"
                             className="sec"
-                            disabled={op.ocupado||!idFactor}
-                            onClick={async()=>{
-                                const r = await op.ejecutar(()=>
-                                    enviar<{enunciado:string}>('/preguntas/generar',{
-                                        competencia:comp.datos.find(c=>c.idCompetencia===idCompetencia)?.nombre,
-                                        factor:factores.datos.find(f=>f.idFactor===idFactor)?.nombre
-                                    })
-                                );
-
-                                if(r) E(r.enunciado.toUpperCase());
+                            disabled={op.ocupado}
+                            onClick={()=>{
+                                setCompetenciaIA(idCompetencia);
+                                setFactorIA(idFactor);
+                                opIA.setError('');
+                                setMostrarIA(true);
                             }}>
-                            Generar con IA (opcional)
+                            Generar con IA
                         </button>
                     )}
 
@@ -241,6 +280,72 @@ export default function FormularioPregunta({id}:{id?:string}){
                     </div>
                 </form>
             </section>
+
+            {mostrarIA&&(
+                <div className="modal-fondo">
+                    <div
+                        className="modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="tituloIA"
+                    >
+                        <h2 id="tituloIA">
+                            Generar pregunta con inteligencia artificial
+                        </h2>
+
+                        <Seleccion
+                            nombre="Competencia"
+                            valor={competenciaIA}
+                            cambiar={v=>{
+                                setCompetenciaIA(v);
+                                setFactorIA('');
+                            }}
+                            deshabilitado={opIA.ocupado}
+                            opciones={comp.datos.map(c=>({
+                                id:c.idCompetencia,
+                                texto:c.nombre
+                            }))}
+                        />
+
+                        <Seleccion
+                            nombre="Factor"
+                            valor={factorIA}
+                            cambiar={setFactorIA}
+                            deshabilitado={!competenciaIA||opIA.ocupado}
+                            opciones={factores.datos
+                                .filter(f=>f.idCompetencia===competenciaIA)
+                                .map(f=>({
+                                    id:f.idFactor,
+                                    texto:f.nombre
+                                }))
+                            }
+                        />
+
+                        <Aviso error={opIA.error}/>
+
+                        <div className="acciones">
+                            <button
+                                type="button"
+                                disabled={opIA.ocupado}
+                                onClick={generarPreguntaIA}
+                            >
+                                {opIA.ocupado
+                                    ? 'Generando pregunta...'
+                                    : 'Generar'}
+                            </button>
+
+                            <button
+                                type="button"
+                                className="sec"
+                                disabled={opIA.ocupado}
+                                onClick={()=>setMostrarIA(false)}
+                            >
+                                Cancelar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </>
     );
 }

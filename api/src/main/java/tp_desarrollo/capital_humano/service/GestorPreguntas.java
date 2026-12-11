@@ -14,6 +14,9 @@ import tp_desarrollo.capital_humano.enums.TipoModificacion;
 import tp_desarrollo.capital_humano.patrones.EventoAuditoria;
 import tp_desarrollo.capital_humano.repository.PreguntaDAO;
 import tp_desarrollo.capital_humano.patrones.Observable;
+import tp_desarrollo.capital_humano.domain.Factor;
+import tp_desarrollo.capital_humano.domain.Competencia;
+import tp_desarrollo.capital_humano.patrones.GeneradorPreguntas;
 
 @Service
 @RequiredArgsConstructor 
@@ -22,6 +25,7 @@ public class GestorPreguntas extends Observable {
     private final PreguntaDAO preguntaDAO;
     private final GestorOpciones gestorOpciones;
     private final GestorFactores gestorFactores;
+    private final GeneradorPreguntas generadorPreguntas;
 
     public Pregunta toEntity(PreguntaDTO dto) throws IllegalArgumentException {
         Pregunta pregunta = new Pregunta();
@@ -253,6 +257,46 @@ public class GestorPreguntas extends Observable {
         return buscarPorId(id).getOpcionesRespuesta().stream().map(gestorOpciones::toDTO).toList();
     }
 
-
+    @Transactional(readOnly = true)
+    public PreguntaGeneradaIADTO generarPreguntaIA(SolicitudGeneracionIADTO dto) {
+    
+        Validaciones.requeridos(
+            "Competencia", dto.idCompetencia(),
+            "Factor", dto.idFactor()
+        );
+    
+        Factor factor = gestorFactores.buscarPorId(dto.idFactor());
+        Competencia competencia = factor.getCompetencia();
+    
+        if (competencia.isEliminado()
+                || !competencia.getIdCompetencia().equals(dto.idCompetencia())) {
+            throw new IllegalArgumentException(
+                "El factor no pertenece a una competencia activa seleccionada");
+        }
+    
+        List<String> gruposOpcionesRespuesta = gestorOpciones
+            .buscarOpcionesDisponibles()
+            .stream()
+            .collect(Collectors.groupingBy(OpcionRespuesta::getNombre))
+            .entrySet()
+            .stream()
+            .filter(g -> g.getValue().size() >= 2)
+            .map(Map.Entry::getKey)
+            .sorted()
+            .toList();
+    
+        if (gruposOpcionesRespuesta.isEmpty()) {
+            throw new IllegalStateException(
+                "No existen grupos de opciones de respuesta disponibles");
+        }
+    
+        return generadorPreguntas.generar(
+            competencia.getNombre(),
+            competencia.getDescripcion(),
+            factor.getNombre(),
+            factor.getDescripcion(),
+            gruposOpcionesRespuesta
+        );
+    }
 
 }

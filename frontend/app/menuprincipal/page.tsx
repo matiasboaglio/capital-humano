@@ -8,13 +8,13 @@ export default function Menu(){
             <div className="grilla">
                 {[
                     ['importarcandidatos','Importar candidatos','CU06 · Actualizar el padrón desde CSV'],
-                    ['puestos','Puestos','CU09 · Crear puestos y requisitos'],
-                    ['competencias','Competencias','CU13 · Definir competencias'],
-                    ['factores','Factores','CU17 · Organizar factores'],
+                    ['puestos','Gestionar puestos','CU09 · Crear puestos y requisitos'],
+                    ['competencias','Gestionar competencias','CU13 · Definir competencias'],
+                    ['factores','Gestionar factores','CU17 · Organizar factores'],
                     ['gestionarpreguntas','Gestionar preguntas','CU20–23 · Buscar, crear, modificar y dar de baja'],
-                    ['gestionaropciones','Opciones de respuesta','CU24 y CU29 · Cargar listas de opciones'],
+                    ['gestionaropciones','Gestionar opciones de respuesta','CU24 y CU29 · Cargar listas de opciones'],
                     ['evaluarcandidatos','Evaluar candidatos','CU25 · Generar cuestionarios y claves'],
-                    ['ordenmerito','Orden de mérito','CU28 · Consultar e imprimir resultados']
+                    ['ordenmerito','Consultar orden de mérito','CU28 · Consultar e imprimir resultados']
                 ].map(([r,t,d])=>(
                     <a className="tarjeta" key={r} href={'/menuprincipal/'+r}>
                         <strong>{t}</strong>

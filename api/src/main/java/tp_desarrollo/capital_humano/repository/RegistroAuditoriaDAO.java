@@ -8,7 +8,4 @@ import java.util.List;
 
 @Repository
 public interface RegistroAuditoriaDAO extends JpaRepository<RegistroAuditoria, String> {
-    List<RegistroAuditoria> findByIdEntidadAfectada(String idEntidadAfectada);
-    List<RegistroAuditoria> findByConsultor_IdConsultor(String idConsultor);
-    List<RegistroAuditoria> findByDescripcion(TipoModificacion descripcion);
 }

@@ -1,20 +1,18 @@
 package tp_desarrollo.capital_humano.controller;
 
 import java.util.List;
-import java.util.Map;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 import tp_desarrollo.capital_humano.dto.*;
 import tp_desarrollo.capital_humano.service.GestorPreguntas;
-import tp_desarrollo.capital_humano.patrones.GeneradorPreguntas;
 
 @RestController
 @RequestMapping("/api/preguntas")
 @RequiredArgsConstructor
 public class PreguntasController {
+
     private final GestorPreguntas gestor;
-    private final GeneradorPreguntas generador;
 
     @GetMapping
     public List<PreguntaDTO> buscar(@RequestParam(required=false) String nombre, @RequestParam(required=false) String idFactor, @RequestParam(required=false) String idCompetencia) {
@@ -47,7 +45,7 @@ public class PreguntasController {
     }
 
     @PostMapping("/generar")
-    public Map<String,String> generar(@RequestBody Map<String,String> dto) {
-        return Map.of("enunciado",generador.generar(dto.get("competencia"),dto.get("factor")));
+    public PreguntaGeneradaIADTO generar(@RequestBody SolicitudGeneracionIADTO dto) {
+        return gestor.generarPreguntaIA(dto);
     }
 }

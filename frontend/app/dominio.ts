@@ -107,3 +107,10 @@ export type EvaluacionResumen = {
     cantidadCompletos: number;
     primerCandidato: string;
 };
+
+export type PreguntaGeneradaIA = {
+    nombre: string;
+    enunciado: string;
+    descripcion: string;
+    grupoOpcionesRespuesta: string;
+};

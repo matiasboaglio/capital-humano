@@ -11,22 +11,6 @@ import java.util.Optional;
 @Repository
 public interface CandidatoDAO extends JpaRepository<Candidato, String> {
     List<Candidato> findByEliminadoFalse();
-    List<Candidato> findByNombreContainingIgnoreCaseAndEliminadoFalse(String nombre);
-    List<Candidato> findByApellidoContainingIgnoreCaseAndEliminadoFalse(String apellido);
-    List<Candidato> findByNombreContainingIgnoreCaseAndApellidoContainingIgnoreCaseAndEliminadoFalse(String nombre, String apellido);
     Optional<Candidato> findByidCandidatoAndEliminadoFalse(String idCandidato);
-    @Query("""
-        SELECT c FROM Candidato c
-        WHERE c.eliminado = false
-        AND (:nombre IS NULL OR LOWER(c.nombre) LIKE LOWER(CONCAT('%', :nombre, '%')))
-        AND (:apellido IS NULL OR LOWER(c.apellido) LIKE LOWER(CONCAT('%', :apellido, '%')))
-        AND (:nroCandidato IS NULL OR c.nroCandidato = :nroCandidato)
-    """)
-    List<Candidato> buscarCandidatos(
-            @Param("nombre") String nombre,
-            @Param("apellido") String apellido,
-            @Param("nroCandidato") String nroCandidato
-    );
-
     Optional<Candidato> findByNroCandidato(String nroCandidato);
 }

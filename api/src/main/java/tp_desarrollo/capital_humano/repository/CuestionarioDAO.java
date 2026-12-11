@@ -17,8 +17,6 @@ public interface CuestionarioDAO extends JpaRepository<Cuestionario, String> {
     List<Cuestionario> findByFuncion_IdFuncion(String idFuncion);
     Optional<Cuestionario> findByClaveCuestionario(String claveCuestionario);
     List<Cuestionario> findByCandidato_IdCandidato(String idCandidato);
-    List<Cuestionario> findByCandidato_TipoDocumentoAndCandidato_NumeroDocumento(
-            TipoDocumento tipoDocumento, String numeroDocumento);
 
     @Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT c FROM Cuestionario c WHERE c.idCuestionario = :id")

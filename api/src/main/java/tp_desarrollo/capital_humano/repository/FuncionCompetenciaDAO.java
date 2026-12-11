@@ -9,6 +9,4 @@ import tp_desarrollo.capital_humano.idclass.FuncionCompetenciaId;
 
 @Repository
 public interface FuncionCompetenciaDAO extends JpaRepository<FuncionCompetencia, FuncionCompetenciaId> {
-    List<FuncionCompetencia> findByFuncion_IdFuncion(String idFuncion);
-    List<FuncionCompetencia> findByCompetencia_IdCompetencia(String idCompetencia);
 }

@@ -14,11 +14,7 @@ public interface PreguntaDAO extends JpaRepository<Pregunta, String> {
     
     List<Pregunta> findByEliminadoFalse();
 
-    List<Pregunta> findByNombreContainingIgnoreCase(String nombre);
-
     List<Pregunta> findByNombreContainingIgnoreCaseAndEliminadoFalse(String nombre);
-
-    List<Pregunta> findByFactor_IdFactor(String idFactor);
 
     List<Pregunta> findByFactor_IdFactorAndEliminadoFalse(String idFactor);
 
@@ -33,6 +29,4 @@ public interface PreguntaDAO extends JpaRepository<Pregunta, String> {
         """)
     int eliminarLogicamente(@Param("idPregunta") String idPregunta);
 
-    @Query("SELECT COUNT(r) > 0 FROM RespuestaCandidato r WHERE r.pregunta.idPregunta = :id")
-    boolean estaEnCuestionario(@Param("id") String id);
 }

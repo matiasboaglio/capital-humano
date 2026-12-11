@@ -15,7 +15,7 @@ import static org.mockito.Mockito.*;
 class GestorExportacionesTest {
     @Mock GestorCuestionarios cuestionarios;
     private GestorExportaciones gestor() {
-        return new GestorExportaciones(cuestionarios, new ExportacionCSV(), new ExportacionExcel());
+        return new GestorExportaciones(cuestionarios, List.of(new ExportacionCSV(), new ExportacionExcel()));
     }
 
     private void datos() {

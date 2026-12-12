@@ -12,10 +12,10 @@ export default function Layout({children}: Readonly<{children: React.ReactNode}>
             <a href="/menuprincipal">
                 Capit<span>@</span>l Humano
             </a>
-            <small>Gestión de evaluaciones · UTN FRSF</small>
+            <small>Gestión de evaluaciones</small>
         </header>
         {children}
-        <footer>Capit@l Humano · DESO 2026</footer>
+        <footer>Capit@l Humano · DESO 2026 · UTN FRSF · Boaglio, Galetti, Holman, Szczyrba</footer>
         </body>
         </html>
     );

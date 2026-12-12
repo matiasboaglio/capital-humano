@@ -1,7 +1,5 @@
 package tp_desarrollo.capital_humano.repository;
 
-import java.util.List;
-
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 import tp_desarrollo.capital_humano.domain.FuncionCompetencia;

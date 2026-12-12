@@ -160,7 +160,10 @@ th{
     color:#4d4568;
     font-size:13px
 }
-td button{padding:7px 10px}
+td button,
+td .boton{
+    padding:7px 10px;
+}
 tbody tr:hover{
     background:#f5f3fc
 }

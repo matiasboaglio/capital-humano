@@ -96,7 +96,10 @@ export default function Preguntas(){
                             p.nombre,
 
                             <div className="fila" key={p.idPregunta}>
-                                <a href={'/menuprincipal/gestionarpreguntas/modificar/'+encodeURIComponent(p.idPregunta)}>
+                                <a
+                                    className="boton"
+                                    href={'/menuprincipal/gestionarpreguntas/modificar/'+encodeURIComponent(p.idPregunta)}
+                                >
                                     Modificar
                                 </a>
 

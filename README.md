@@ -131,8 +131,6 @@ Los parámetros de ruta se indican entre llaves (`{id}`); los filtros y otros pa
 ### Aclaraciones
 
 - En CU28, el parámetro `evaluaciones` admite múltiples identificadores (por ejemplo, `evaluaciones=EV001&evaluaciones=EV002`, con identificadores ilustrativos). La impresión del reporte se realiza desde el frontend.
-- La exportación del CU25 contiene candidatos y claves de ingreso; no debe confundirse con la exportación de resultados del CU07.
-- Los endpoints sin implementación identificada se indican expresamente; no se presume que existan por el solo hecho de figurar en el enunciado.
 - Para consultar los parámetros, esquemas de solicitud y respuesta y probar las operaciones disponibles, acceder a Swagger UI en `http://localhost:8080/swagger-ui/index.html`. Las operaciones que requieren autenticación deben ejecutarse con la sesión correspondiente.
 
 ## Para ejecutar el programa

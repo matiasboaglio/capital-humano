@@ -1,0 +1,438 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam maxMessageSize 65
+hide footbox
+autonumber
+title CU26 — Completar Cuestionario
+actor "Candidato" as A
+boundary "pantalla: Completar" as UI
+control "cuestionario: CuestionarioController" as CC
+participant "gestorCuestionarios: GestorCuestionarios" as GQ
+participant "cuestionarioDAO: CuestionarioDAO" as QD
+entity "q: Cuestionario" as Q
+participant "estado: EstadoCuestionario" as ST
+participant "respuestaDAO: RespuestaCandidatoDAO" as RD
+participant "ModeloPregunta (estático)" as MP
+participant "gestorOpciones: GestorOpciones" as GO
+participant "opcionDAO: OpcionRespuestaDAO" as OD
+entity "r: RespuestaCandidato" as R
+entity "b: BloqueCuestionario" as B
+participant "gestorResultados: GestorResultadosCuestionario" as GR
+entity "resultado: ResultadoCuestionario" as RES
+participant "resultadoDAO: ResultadoCuestionarioDAO" as RR
+note over A,CC: Precondición: candidato autenticado; sesión contiene id del cuestionario. El límite de accesos se controla al autenticar.
+A -> UI: Acceder al cuestionario
+activate UI
+  UI -> CC: GET /api/micuestionario
+  activate CC
+    CC -> CC: leer id de HttpSession
+    activate CC
+    CC --> CC: String id
+    deactivate CC
+    CC -> GQ: actual(id, false)
+    activate GQ
+      GQ -> GQ: bloquear(id)
+      activate GQ
+        GQ -> QD: bloquearPorId(id)
+        activate QD
+        QD --> GQ: Optional<Cuestionario>
+        deactivate QD
+      GQ --> GQ: Cuestionario
+      deactivate GQ
+      GQ -> GQ: expirarSiCorresponde(q)
+      activate GQ
+        GQ -> GQ: abierto(q)
+        activate GQ
+        GQ --> GQ: boolean
+        deactivate GQ
+        opt [Abierto y vencido según fechaFin o tiempoLimite]
+          GQ -> ST: expirar(q)
+          activate ST
+            ST -> Q: setEstado(SIN_CONTESTAR o INCOMPLETO); actualizar fechas
+            activate Q
+            Q --> ST: void
+            deactivate Q
+          ST --> GQ: void
+          deactivate ST
+        end
+      GQ --> GQ: boolean vencido
+      deactivate GQ
+      alt [Vencido o no abierto]
+        GQ -> GQ: vista(q, mensaje de cierre)
+        activate GQ
+          note over GQ: Si EN_PROCESO: seleccionar bloque incompleto de menor número; si no, b=null.
+          opt [b != null]
+            GQ -> RD: findByIdCuestionarioAndNroBloque(id, b.nroBloque)
+            activate RD
+            RD --> GQ: List<RespuestaCandidato>
+            deactivate RD
+            loop [Por cada respuesta, ordenada por ordenPregunta]
+              GQ -> MP: opciones(r)
+              activate MP
+              MP --> GQ: List<OpcionCuestionarioDTO>
+              deactivate MP
+              note over GQ: Construir PreguntaCuestionarioDTO con enunciado histórico; no incluir puntajes.
+            end
+          end
+          note over GQ: Construir CuestionarioActualDTO(id, estado, nroBloque, totalBloques, preguntas, mensaje).
+        GQ --> GQ: CuestionarioActualDTO
+        deactivate GQ
+      else [Abierto]
+        note over GQ: Si no hay bloques: IllegalStateException (sin consultar respuestas).
+        GQ -> RD: findByIdCuestionario(id)
+        activate RD
+        RD --> GQ: List<RespuestaCandidato>
+        deactivate RD
+        note over GQ: Si alguna respuesta carece de opcionesModelo: IllegalStateException.
+      end
+      opt [Abierto y modelo válido]
+        GQ -> GQ: vista(q, instrucciones)
+        activate GQ
+          note over GQ: Si EN_PROCESO: seleccionar bloque incompleto de menor número; si no, b=null.
+          opt [b != null]
+            GQ -> RD: findByIdCuestionarioAndNroBloque(id, b.nroBloque)
+            activate RD
+            RD --> GQ: List<RespuestaCandidato>
+            deactivate RD
+            loop [Por cada respuesta, ordenada por ordenPregunta]
+              GQ -> MP: opciones(r)
+              activate MP
+              MP --> GQ: List<OpcionCuestionarioDTO>
+              deactivate MP
+              note over GQ: Construir PreguntaCuestionarioDTO con enunciado histórico; no incluir puntajes.
+            end
+          end
+          note over GQ: Construir CuestionarioActualDTO(id, estado, nroBloque, totalBloques, preguntas, mensaje).
+        GQ --> GQ: CuestionarioActualDTO
+        deactivate GQ
+      end
+    GQ --> CC: CuestionarioActualDTO
+    deactivate GQ
+  CC --> UI: HTTP 200 · CuestionarioActualDTO (JSON)
+  deactivate CC
+UI --> A: Instrucciones, bloque pendiente o estado de cierre
+deactivate UI
+opt [Vista ACTIVO]
+  alt [Cancelar]
+    A -> UI: Cancelar
+    activate UI
+    UI --> A: Cerrar sesión (salir())
+    deactivate UI
+  else [Aceptar]
+    A -> UI: Aceptar
+    activate UI
+      UI -> CC: POST /api/micuestionario/comenzar
+      activate CC
+        CC -> CC: leer id de HttpSession
+        activate CC
+        CC --> CC: String id
+        deactivate CC
+        CC -> GQ: actual(id, true)
+        activate GQ
+          GQ -> GQ: bloquear(id)
+          activate GQ
+            GQ -> QD: bloquearPorId(id)
+            activate QD
+            QD --> GQ: Optional<Cuestionario>
+            deactivate QD
+          GQ --> GQ: Cuestionario
+          deactivate GQ
+          GQ -> GQ: expirarSiCorresponde(q)
+          activate GQ
+            GQ -> GQ: abierto(q)
+            activate GQ
+            GQ --> GQ: boolean
+            deactivate GQ
+            opt [Abierto y vencido según fechaFin o tiempoLimite]
+              GQ -> ST: expirar(q)
+              activate ST
+                ST -> Q: setEstado(SIN_CONTESTAR o INCOMPLETO); actualizar fechas
+                activate Q
+                Q --> ST: void
+                deactivate Q
+              ST --> GQ: void
+              deactivate ST
+            end
+          GQ --> GQ: boolean vencido
+          deactivate GQ
+          alt [Vencido o no abierto]
+            GQ -> GQ: vista(q, mensaje de cierre)
+            activate GQ
+              note over GQ: Si EN_PROCESO: seleccionar bloque incompleto de menor número; si no, b=null.
+              opt [b != null]
+                GQ -> RD: findByIdCuestionarioAndNroBloque(id, b.nroBloque)
+                activate RD
+                RD --> GQ: List<RespuestaCandidato>
+                deactivate RD
+                loop [Por cada respuesta, ordenada por ordenPregunta]
+                  GQ -> MP: opciones(r)
+                  activate MP
+                  MP --> GQ: List<OpcionCuestionarioDTO>
+                  deactivate MP
+                  note over GQ: Construir PreguntaCuestionarioDTO con enunciado histórico; no incluir puntajes.
+                end
+              end
+              note over GQ: Construir CuestionarioActualDTO(id, estado, nroBloque, totalBloques, preguntas, mensaje).
+            GQ --> GQ: CuestionarioActualDTO
+            deactivate GQ
+          else [Abierto]
+            note over GQ: Si no hay bloques: IllegalStateException (sin consultar respuestas).
+            GQ -> RD: findByIdCuestionario(id)
+            activate RD
+            RD --> GQ: List<RespuestaCandidato>
+            deactivate RD
+            note over GQ: Si alguna respuesta carece de opcionesModelo: IllegalStateException.
+          end
+          opt [Abierto y modelo válido]
+            opt [EstadoActivo]
+              GQ -> ST: ingresar(q)
+              activate ST
+                ST -> Q: setFechaInicio; setHoraInicio; cambiar a EstadoEnProceso
+                activate Q
+                Q --> ST: void
+                deactivate Q
+              ST --> GQ: void
+              deactivate ST
+            end
+            GQ -> GQ: vista(q, instrucciones)
+            activate GQ
+              note over GQ: Si EN_PROCESO: seleccionar bloque incompleto de menor número; si no, b=null.
+              opt [b != null]
+                GQ -> RD: findByIdCuestionarioAndNroBloque(id, b.nroBloque)
+                activate RD
+                RD --> GQ: List<RespuestaCandidato>
+                deactivate RD
+                loop [Por cada respuesta, ordenada por ordenPregunta]
+                  GQ -> MP: opciones(r)
+                  activate MP
+                  MP --> GQ: List<OpcionCuestionarioDTO>
+                  deactivate MP
+                  note over GQ: Construir PreguntaCuestionarioDTO con enunciado histórico; no incluir puntajes.
+                end
+              end
+              note over GQ: Construir CuestionarioActualDTO(id, estado, nroBloque, totalBloques, preguntas, mensaje).
+            GQ --> GQ: CuestionarioActualDTO
+            deactivate GQ
+          end
+        GQ --> CC: CuestionarioActualDTO
+        deactivate GQ
+      CC --> UI: HTTP 200 · CuestionarioActualDTO (JSON)
+      deactivate CC
+    UI --> A: Bloque pendiente o estado de cierre
+    deactivate UI
+  end
+end
+loop [Vista EN_PROCESO y candidato no ha salido]
+  A -> UI: Seleccionar respuestas y pulsar Siguiente / Finalizar
+  activate UI
+    loop [Por cada pregunta respondida]
+      UI -> UI: R({...respuestas, [idPregunta]: idOpcion})
+      activate UI
+      UI --> UI: mapa local actualizado
+      deactivate UI
+    end
+    alt [Falta alguna respuesta]
+      note over UI: Debe contestar todas las preguntas para avanzar
+    else [Todas respondidas]
+      UI -> CC: POST /api/micuestionario/responder · RespuestaBloqueDTO(nroBloque, respuestas)
+      activate CC
+        CC -> CC: leer id de HttpSession
+        activate CC
+        CC --> CC: String id
+        deactivate CC
+        CC -> GQ: responder(id, dto)
+        activate GQ
+          GQ -> GQ: bloquear(id)
+          activate GQ
+            GQ -> QD: bloquearPorId(id)
+            activate QD
+            QD --> GQ: Optional<Cuestionario>
+            deactivate QD
+          GQ --> GQ: Cuestionario
+          deactivate GQ
+          GQ -> GQ: expirarSiCorresponde(q)
+          activate GQ
+            GQ -> GQ: abierto(q)
+            activate GQ
+            GQ --> GQ: boolean
+            deactivate GQ
+            opt [Abierto y vencido según fechaFin o tiempoLimite]
+              GQ -> ST: expirar(q)
+              activate ST
+                ST -> Q: setEstado(SIN_CONTESTAR o INCOMPLETO); actualizar fechas
+                activate Q
+                Q --> ST: void
+                deactivate Q
+              ST --> GQ: void
+              deactivate ST
+            end
+          GQ --> GQ: boolean vencido
+          deactivate GQ
+          alt [Vencido o no abierto]
+            GQ -> GQ: vista(q, no disponible)
+            activate GQ
+              note over GQ: Si EN_PROCESO: seleccionar bloque incompleto de menor número; si no, b=null.
+              opt [b != null]
+                GQ -> RD: findByIdCuestionarioAndNroBloque(id, b.nroBloque)
+                activate RD
+                RD --> GQ: List<RespuestaCandidato>
+                deactivate RD
+                loop [Por cada respuesta, ordenada por ordenPregunta]
+                  GQ -> MP: opciones(r)
+                  activate MP
+                  MP --> GQ: List<OpcionCuestionarioDTO>
+                  deactivate MP
+                  note over GQ: Construir PreguntaCuestionarioDTO con enunciado histórico; no incluir puntajes.
+                end
+              end
+              note over GQ: Construir CuestionarioActualDTO(id, estado, nroBloque, totalBloques, preguntas, mensaje).
+            GQ --> GQ: CuestionarioActualDTO
+            deactivate GQ
+          else [Abierto]
+            GQ -> ST: responder(q)
+            activate ST
+            ST --> GQ: void
+            deactivate ST
+            note over GQ: Elegir primer bloque incompleto; validar nroBloque del DTO.
+            GQ -> RD: findByIdCuestionarioAndNroBloque(id, b.nroBloque)
+            activate RD
+            RD --> GQ: List<RespuestaCandidato>
+            deactivate RD
+            note over GQ: Exigir igualdad entre IDs del bloque y claves del mapa dto.respuestas().
+            loop [Por cada respuesta del bloque válido]
+              GQ -> MP: puntaje(r, idOpcion)
+              activate MP
+              MP --> GQ: BigDecimal (valida pertenencia)
+              deactivate MP
+              GQ -> GO: buscarHistorica(idOpcion)
+              activate GO
+                GO -> OD: findById(idOpcion)
+                activate OD
+                OD --> GO: Optional<OpcionRespuesta>
+                deactivate OD
+              GO --> GQ: OpcionRespuesta
+              deactivate GO
+              GQ -> R: setRespuesta(opcion); setFechaHoraRespuesta(ahora)
+              activate R
+              R --> GQ: void
+              deactivate R
+            end
+            GQ -> B: setCompletado(true); setFechaCompletado(ahora)
+            activate B
+            B --> GQ: void
+            deactivate B
+            alt [Todos los bloques completados]
+              GQ -> RD: findByIdCuestionario(id)
+              activate RD
+              RD --> GQ: List<RespuestaCandidato>
+              deactivate RD
+              GQ -> GR: calcular(q, respuestas)
+              activate GR
+                note over GR: Si respuestas vacías: IllegalArgumentException. Agrupar por competencia histórica.
+                loop [Por cada competencia del modelo]
+                  loop [Por cada factor de la competencia]
+                    note over GR: Exigir exactamente dos respuestas.
+                    loop [Por cada una de las 2 respuestas]
+                      GR -> MP: puntaje(r, r.respuesta.idOpcionRespuesta)
+                      activate MP
+                      MP --> GR: BigDecimal
+                      deactivate MP
+                    end
+                    note over GR: Promediar los dos puntajes del factor y acumular.
+                  end
+                  note over GR: Promediar factores; comparar mínimo histórico; acumular total y requerido.
+                end
+                create RES
+                GR -> RES: <<create>> ResultadoCuestionario()
+                activate RES
+                RES --> GR: instancia creada
+                deactivate RES
+                GR -> RES: Asignar cuestionario, puntajes, fecha, cumplimiento y detalle
+                activate RES
+                RES --> GR: void
+                deactivate RES
+              GR --> GQ: ResultadoCuestionario
+              deactivate GR
+              GQ -> GR: guardar(resultado)
+              activate GR
+                GR -> RR: save(resultado)
+                activate RR
+                RR --> GR: ResultadoCuestionario persistido
+                deactivate RR
+              GR --> GQ: ResultadoCuestionario
+              deactivate GR
+              GQ -> Q: setResultadoCuestionario(resultado)
+              activate Q
+              Q --> GQ: void
+              deactivate Q
+              GQ -> ST: finalizar(q)
+              activate ST
+                ST -> Q: setFechaHoraFin; cambiar a EstadoFinalizado
+                activate Q
+                Q --> ST: void
+                deactivate Q
+              ST --> GQ: void
+              deactivate ST
+              GQ -> GQ: vista(q, completado con éxito)
+              activate GQ
+                note over GQ: Si EN_PROCESO: seleccionar bloque incompleto de menor número; si no, b=null.
+                opt [b != null]
+                  GQ -> RD: findByIdCuestionarioAndNroBloque(id, b.nroBloque)
+                  activate RD
+                  RD --> GQ: List<RespuestaCandidato>
+                  deactivate RD
+                  loop [Por cada respuesta, ordenada por ordenPregunta]
+                    GQ -> MP: opciones(r)
+                    activate MP
+                    MP --> GQ: List<OpcionCuestionarioDTO>
+                    deactivate MP
+                    note over GQ: Construir PreguntaCuestionarioDTO con enunciado histórico; no incluir puntajes.
+                  end
+                end
+                note over GQ: Construir CuestionarioActualDTO(id, estado, nroBloque, totalBloques, preguntas, mensaje).
+              GQ --> GQ: CuestionarioActualDTO
+              deactivate GQ
+            else [Quedan bloques pendientes]
+              GQ -> GQ: vista(q, bloque guardado)
+              activate GQ
+                note over GQ: Si EN_PROCESO: seleccionar bloque incompleto de menor número; si no, b=null.
+                opt [b != null]
+                  GQ -> RD: findByIdCuestionarioAndNroBloque(id, b.nroBloque)
+                  activate RD
+                  RD --> GQ: List<RespuestaCandidato>
+                  deactivate RD
+                  loop [Por cada respuesta, ordenada por ordenPregunta]
+                    GQ -> MP: opciones(r)
+                    activate MP
+                    MP --> GQ: List<OpcionCuestionarioDTO>
+                    deactivate MP
+                    note over GQ: Construir PreguntaCuestionarioDTO con enunciado histórico; no incluir puntajes.
+                  end
+                end
+                note over GQ: Construir CuestionarioActualDTO(id, estado, nroBloque, totalBloques, preguntas, mensaje).
+              GQ --> GQ: CuestionarioActualDTO
+              deactivate GQ
+            end
+          end
+        GQ --> CC: CuestionarioActualDTO
+        deactivate GQ
+      CC --> UI: HTTP 200 · CuestionarioActualDTO (JSON)
+      deactivate CC
+      UI -> UI: Q(r); R({})
+      activate UI
+      UI --> UI: vista y mapa local actualizados
+      deactivate UI
+    end
+  UI --> A: Vista actualizada o aviso
+  deactivate UI
+end
+A -> UI: Salir / Terminar
+activate UI
+UI --> A: Cerrar sesión (salir())
+deactivate UI
+note over UI,GQ: Si una llamada lanza excepción, se interrumpe el flujo normal;\nGlobalExceptionHandler produce el error HTTP y useOperacion muestra el mensaje.
+note over GQ,B: actual() y responder() son transaccionales: cambios en entidades administradas por JPA (dirty checking).
+@enduml

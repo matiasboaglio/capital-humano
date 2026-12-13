@@ -1,0 +1,231 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam maxMessageSize 65
+hide footbox
+autonumber
+title CU28 — Emitir Orden de mérito
+actor "Consultor" as A
+boundary "pantalla: OrdenMerito" as UI
+control "evaluaciones: EvaluacionesController" as EC
+participant "gestorCuestionarios: GestorCuestionarios" as GQ
+participant "cuestionarioDAO: CuestionarioDAO" as QD
+entity "q: Cuestionario" as Q
+participant "estado: EstadoCuestionario" as ST
+participant "gestorFunciones: GestorFunciones" as GF
+participant "funcionDAO: FuncionDAO" as FD
+entity "r: ResultadoCuestionario" as RES
+loop [Mientras busca un puesto]
+  A -> UI: Ingresar código, nombre y/o empresa; Buscar
+  activate UI
+    UI -> EC: GET /api/evaluaciones/puestosmerito?codigo&nombre&empresa
+    activate EC
+      EC -> GQ: puestosMerito(filtro: FuncionCodigoNombreEmpresaDTO)
+      activate GQ
+        GQ -> GQ: actualizarEstados()
+        activate GQ
+          GQ -> QD: idsAbiertos()
+          activate QD
+          QD --> GQ: List<String>
+          deactivate QD
+          loop [Por cada id abierto]
+            GQ -> GQ: bloquear(id)
+            activate GQ
+              GQ -> QD: bloquearPorId(id)
+              activate QD
+              QD --> GQ: Optional<Cuestionario>
+              deactivate QD
+            GQ --> GQ: Cuestionario
+            deactivate GQ
+            GQ -> GQ: expirarSiCorresponde(q)
+            activate GQ
+              GQ -> GQ: abierto(q)
+              activate GQ
+              GQ --> GQ: boolean
+              deactivate GQ
+              opt [Abierto y vencido según fechaFin o tiempoLimite]
+                GQ -> ST: expirar(q)
+                activate ST
+                  ST -> Q: setEstado(SIN_CONTESTAR o INCOMPLETO); actualizar fechas
+                  activate Q
+                  Q --> ST: void
+                  deactivate Q
+                ST --> GQ: void
+                deactivate ST
+              end
+            GQ --> GQ: boolean vencido
+            deactivate GQ
+          end
+        GQ --> GQ: void
+        deactivate GQ
+        GQ -> GF: buscar(filtro)
+        activate GF
+          GF -> FD: findByEliminadoFalse()
+          activate FD
+          FD --> GF: List<Funcion>
+          deactivate FD
+          GF -> GF: filtrar y convertir a DTO
+          activate GF
+          GF --> GF: List<FuncionDTO>
+          deactivate GF
+        GF --> GQ: List<FuncionDTO>
+        deactivate GF
+        loop [Por cada FuncionDTO encontrado]
+          GQ -> QD: findByFuncion_IdFuncion(f.idFuncion())
+          activate QD
+          QD --> GQ: List<Cuestionario>
+          deactivate QD
+          note over GQ: Excluir eliminados; contar candidatos distintos y cuestionarios finalizados; crear FuncionCandidatosCompletosDTO.
+        end
+      GQ --> EC: List<FuncionCandidatosCompletosDTO>
+      deactivate GQ
+    EC --> UI: HTTP 200 · List<FuncionCandidatosCompletosDTO> (JSON)
+    deactivate EC
+  UI --> A: Grilla de puestos
+  deactivate UI
+end
+A -> UI: Seleccionar puesto para orden de mérito
+activate UI
+  UI -> EC: GET /api/evaluaciones?idFuncion
+  activate EC
+    EC -> GQ: evaluaciones(idFuncion)
+    activate GQ
+      GQ -> QD: findByFuncion_IdFuncion(idFuncion)
+      activate QD
+      QD --> GQ: List<Cuestionario>
+      deactivate QD
+      note over GQ: Excluir eliminados y sin idEvaluacion; agrupar por idEvaluacion.
+      loop [Por cada grupo de evaluación]
+        note over GQ: Crear EvaluacionResumenDTO: vencimiento, cantidad, completos y primer candidato por apellido/nombre.
+      end
+      note over GQ: Ordenar por vencimiento descendente (nulos al final), primer candidato e idEvaluacion.
+    GQ --> EC: List<EvaluacionResumenDTO>
+    deactivate GQ
+  EC --> UI: HTTP 200 · List<EvaluacionResumenDTO> (JSON)
+  deactivate EC
+UI --> A: Evaluaciones disponibles o lista vacía
+deactivate UI
+alt [Cancela]
+  note over UI: Volver al menú.
+else [Selecciona evaluaciones]
+  A -> UI: Elegir una o más evaluaciones; Emitir
+  activate UI
+    alt [Ninguna seleccionada]
+      note over UI: Debe seleccionar al menos una evaluación.
+    else [Selección válida]
+      UI -> EC: GET /api/evaluaciones/merito?idFuncion&evaluaciones
+      activate EC
+        EC -> GQ: merito(idFuncion, evaluaciones: List<String>)
+        activate GQ
+          note over GQ: Si selección nula o vacía: IllegalArgumentException.
+          GQ -> GQ: actualizarEstados()
+          activate GQ
+            GQ -> QD: idsAbiertos()
+            activate QD
+            QD --> GQ: List<String>
+            deactivate QD
+            loop [Por cada id abierto]
+              GQ -> GQ: bloquear(id)
+              activate GQ
+                GQ -> QD: bloquearPorId(id)
+                activate QD
+                QD --> GQ: Optional<Cuestionario>
+                deactivate QD
+              GQ --> GQ: Cuestionario
+              deactivate GQ
+              GQ -> GQ: expirarSiCorresponde(q)
+              activate GQ
+                GQ -> GQ: abierto(q)
+                activate GQ
+                GQ --> GQ: boolean
+                deactivate GQ
+                opt [Abierto y vencido según fechaFin o tiempoLimite]
+                  GQ -> ST: expirar(q)
+                  activate ST
+                    ST -> Q: setEstado(SIN_CONTESTAR o INCOMPLETO); actualizar fechas
+                    activate Q
+                    Q --> ST: void
+                    deactivate Q
+                  ST --> GQ: void
+                  deactivate ST
+                end
+              GQ --> GQ: boolean vencido
+              deactivate GQ
+            end
+          GQ --> GQ: void
+          deactivate GQ
+          GQ -> QD: findByFuncion_IdFuncion(idFuncion)
+          activate QD
+          QD --> GQ: List<Cuestionario>
+          deactivate QD
+          loop [Por cada cuestionario del puesto]
+            opt [Evaluación seleccionada y estado no ELIMINADO]
+              GQ -> Q: getCandidato()
+              activate Q
+              Q --> GQ: Candidato
+              deactivate Q
+              GQ -> Q: getEstado()
+              activate Q
+              Q --> GQ: EstadoCuestionario
+              deactivate Q
+              GQ -> Q: getResultadoCuestionario()
+              activate Q
+              Q --> GQ: ResultadoCuestionario o null
+              deactivate Q
+              alt [FINALIZADO y resultado != null]
+                GQ -> RES: isCumpleMinimos()
+                activate RES
+                RES --> GQ: boolean
+                deactivate RES
+                GQ -> RES: getPuntajeObtenido()
+                activate RES
+                RES --> GQ: BigDecimal
+                deactivate RES
+                alt [Cumple mínimos]
+                  note over GQ: grupo = ORDEN DE MÉRITO
+                else [No cumple]
+                  note over GQ: grupo = COMPLETO SIN MÍNIMOS
+                end
+              else [Otro estado o resultado ausente]
+                GQ -> ST: getCodigo()
+                activate ST
+                ST --> GQ: String grupo
+                deactivate ST
+                note over GQ: puntaje = null
+              end
+              note over GQ: Agregar MeritoCandidatoDTO con candidato, evaluación, estado, grupo, puntaje y fechas/accesos.
+            end
+          end
+          note over GQ: Ordenar por mérito primero, grupo, puntaje descendente (nulos al final), apellido y nombre.
+        GQ --> EC: List<MeritoCandidatoDTO>
+        deactivate GQ
+      EC --> UI: HTTP 200 · List<MeritoCandidatoDTO> (JSON)
+      deactivate EC
+      loop [Por cada grupo del reporte]
+        loop [Por cada fila del grupo]
+          note over UI: Numerar solo el grupo ORDEN DE MÉRITO; mostrar los demás sin orden.
+        end
+      end
+    end
+  UI --> A: Reporte o aviso
+  deactivate UI
+  opt [Imprimir]
+    A -> UI: Imprimir
+    activate UI
+      UI -> UI: window.print()
+      activate UI
+      UI --> UI: void
+      deactivate UI
+    UI --> A: Diálogo de impresión
+    deactivate UI
+  end
+  A -> UI: Terminar
+  activate UI
+  UI --> A: Volver al menú
+  deactivate UI
+end
+note over UI,GQ: Si una llamada lanza excepción, se interrumpe el flujo normal;\nGlobalExceptionHandler produce el error HTTP y useOperacion muestra el mensaje.
+note over GQ,RES: Se consultan resultados almacenados en CU26; no se recalculan puntajes.
+@enduml

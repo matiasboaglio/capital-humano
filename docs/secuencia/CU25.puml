@@ -1,0 +1,440 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam maxMessageSize 65
+hide footbox
+autonumber
+title CU25 — Evaluar a Candidato
+actor "Consultor" as A
+boundary "pantalla: Evaluar" as UI
+control "candidatos: CandidatosController" as CC
+control "puestos: PuestosController" as PC
+control "competencias: CompetenciasController" as KC
+control "evaluaciones: EvaluacionesController" as EC
+control "gestorCandidatos: GestorCandidatos" as GC
+participant "gestorFunciones: GestorFunciones" as GF
+participant "gestorCompetencias: GestorCompetencias" as GK
+participant "candidatoDAO: CandidatoDAO" as CD
+participant "funcionDAO: FuncionDAO" as FD
+participant "competenciaDAO: CompetenciaDAO" as KD
+participant "gestorCuestionarios: GestorCuestionarios" as GQ
+participant "cuestionarioDAO: CuestionarioDAO" as QD
+entity "q: Cuestionario" as Q
+participant "estado: EstadoCuestionario" as ST
+participant "bloqueDAO: BloqueCuestionarioDAO" as BD
+participant "respuestaDAO: RespuestaCandidatoDAO" as RD
+participant "ModeloPregunta (estático)" as MP
+entity "r: RespuestaCandidato" as R
+entity "b: BloqueCuestionario" as B
+participant "gestorExportaciones: GestorExportaciones" as GE
+participant "exportador: Exportador" as EX
+participant "excel: ExportacionExcel" as XL
+A -> UI: Abrir Evaluar candidatos
+activate UI
+  UI -> PC: GET /api/puestos
+  activate PC
+    PC -> GF: buscar(filtro vacío)
+    activate GF
+      GF -> FD: findByEliminadoFalse()
+      activate FD
+      FD --> GF: List<Funcion>
+      deactivate FD
+    GF --> PC: List<FuncionDTO>
+    deactivate GF
+  PC --> UI: HTTP 200 · List<FuncionDTO> (JSON)
+  deactivate PC
+  UI -> KC: GET /api/competencias
+  activate KC
+    KC -> GK: listar()
+    activate GK
+      GK -> KD: findByEliminadoFalse()
+      activate KD
+      KD --> GK: List<Competencia>
+      deactivate KD
+    GK --> KC: List<CompetenciaDTO>
+    deactivate GK
+  KC --> UI: HTTP 200 · List<CompetenciaDTO> (JSON)
+  deactivate KC
+UI --> A: Paso 1
+deactivate UI
+loop [Mientras busca o ajusta candidatos]
+  A -> UI: Buscar candidatos por nombre, apellido o número
+  activate UI
+    alt [Sin filtros]
+      note over UI: Ingrese al menos un filtro
+    else [Filtros informados]
+      UI -> CC: GET /api/candidatos?nombre&apellido&nroCandidato
+      activate CC
+        CC -> GC: buscarCandidatos(filtro: CandidatoNombreApellidoNroCandidatoDTO)
+        activate GC
+          GC -> CD: findByEliminadoFalse()
+          activate CD
+          CD --> GC: List<Candidato>
+          deactivate CD
+          GC -> GC: filtrar y mapear toDTO()
+          activate GC
+          GC --> GC: List<CandidatoDTO>
+          deactivate GC
+        GC --> CC: List<CandidatoDTO>
+        deactivate GC
+      CC --> UI: HTTP 200 · List<CandidatoDTO> (JSON)
+      deactivate CC
+    end
+  UI --> A: Grilla o aviso
+  deactivate UI
+  A -> UI: Agregar o quitar candidato
+  activate UI
+  UI --> A: Lista elegidos actualizada
+  deactivate UI
+end
+loop [Mientras ajusta puesto o candidatos antes de confirmar]
+  A -> UI: Seleccionar puesto y Siguiente
+  activate UI
+    UI -> EC: POST /api/evaluaciones/validar · EvaluacionFuncionCandidatosDTO
+    activate EC
+      EC -> GQ: validarEvaluacion(dto)
+      activate GQ
+        note over GQ: Exigir candidatos seleccionados.
+        GQ -> GF: buscarPorId(idFuncion)
+        activate GF
+          GF -> FD: findByIdFuncionAndEliminadoFalse(idFuncion)
+          activate FD
+          FD --> GF: Optional<Funcion>
+          deactivate FD
+        GF --> GQ: Funcion
+        deactivate GF
+        GQ -> GQ: modelo(funcion)
+        activate GQ
+          note over GQ: Si no hay competencias: IllegalArgumentException.
+          loop [Por cada FuncionCompetencia]
+            opt [Competencia activa]
+              loop [Por cada factor activo]
+                loop [Por cada pregunta del factor]
+                  note over GQ: Seleccionar preguntas activas con ≥2 opciones activas, puntajes no negativos y suma 10.
+                end
+                opt [Al menos 2 preguntas válidas]
+                  GQ -> GQ: Agregar FactorEvaluable(factor, ponderacion, preguntas)
+                  activate GQ
+                  GQ --> GQ: void
+                  deactivate GQ
+                end
+              end
+            end
+            note over GQ: Si no se agregó ningún factor para esta competencia: excepción.
+          end
+        GQ --> GQ: List<FactorEvaluable>
+        deactivate GQ
+        GQ -> GQ: actualizarEstados()
+        activate GQ
+          GQ -> QD: idsAbiertos()
+          activate QD
+          QD --> GQ: List<String>
+          deactivate QD
+          loop [Por cada id abierto]
+            GQ -> GQ: bloquear(id)
+            activate GQ
+              GQ -> QD: bloquearPorId(id)
+              activate QD
+              QD --> GQ: Optional<Cuestionario>
+              deactivate QD
+            GQ --> GQ: Cuestionario
+            deactivate GQ
+            GQ -> GQ: expirarSiCorresponde(q)
+            activate GQ
+              GQ -> GQ: abierto(q)
+              activate GQ
+              GQ --> GQ: boolean
+              deactivate GQ
+              opt [Abierto y vencido según fechaFin o tiempoLimite]
+                GQ -> ST: expirar(q)
+                activate ST
+                  ST -> Q: setEstado(SIN_CONTESTAR o INCOMPLETO); actualizar fechas
+                  activate Q
+                  Q --> ST: void
+                  deactivate Q
+                ST --> GQ: void
+                deactivate ST
+              end
+            GQ --> GQ: boolean vencido
+            deactivate GQ
+          end
+        GQ --> GQ: void
+        deactivate GQ
+        loop [Por cada id de candidato seleccionado]
+          GQ -> GC: buscarEntidad(id)
+          activate GC
+            GC -> CD: findByidCandidatoAndEliminadoFalse(id)
+            activate CD
+            CD --> GC: Optional<Candidato>
+            deactivate CD
+          GC --> GQ: Candidato
+          deactivate GC
+          GQ -> QD: findByCandidato_IdCandidato(id)
+          activate QD
+          QD --> GQ: List<Cuestionario>
+          deactivate QD
+          loop [Por cada cuestionario hasta hallar uno abierto]
+            GQ -> GQ: abierto(q)
+            activate GQ
+            GQ --> GQ: boolean
+            deactivate GQ
+            opt [Abierto]
+              note over GQ: Agregar candidato a ocupados.
+            end
+          end
+        end
+        note over GQ: Si ocupados no está vacío: IllegalArgumentException.
+      GQ --> EC: void
+      deactivate GQ
+    EC --> UI: HTTP 200 · sin cuerpo
+    deactivate EC
+  UI --> A: Resumen o aviso
+  deactivate UI
+end
+alt [Cancela]
+  note over UI: Salir sin crear evaluación.
+else [Confirma generación]
+  A -> UI: Finalizar
+  activate UI
+    UI -> EC: POST /api/evaluaciones · EvaluacionFuncionCandidatosDTO
+    activate EC
+      EC -> GQ: evaluar(dto)
+      activate GQ
+        note over GQ: Validar selección y configuración positiva. Repetir controles.
+        GQ -> GF: buscarPorId(idFuncion)
+        activate GF
+          GF -> FD: findByIdFuncionAndEliminadoFalse(idFuncion)
+          activate FD
+          FD --> GF: Optional<Funcion>
+          deactivate FD
+        GF --> GQ: Funcion
+        deactivate GF
+        GQ -> GQ: modelo(funcion)
+        activate GQ
+          note over GQ: Si no hay competencias: IllegalArgumentException.
+          loop [Por cada FuncionCompetencia]
+            opt [Competencia activa]
+              loop [Por cada factor activo]
+                loop [Por cada pregunta del factor]
+                  note over GQ: Seleccionar preguntas activas con ≥2 opciones activas, puntajes no negativos y suma 10.
+                end
+                opt [Al menos 2 preguntas válidas]
+                  GQ -> GQ: Agregar FactorEvaluable(factor, ponderacion, preguntas)
+                  activate GQ
+                  GQ --> GQ: void
+                  deactivate GQ
+                end
+              end
+            end
+            note over GQ: Si no se agregó ningún factor para esta competencia: excepción.
+          end
+        GQ --> GQ: List<FactorEvaluable>
+        deactivate GQ
+        GQ -> GQ: actualizarEstados()
+        activate GQ
+          GQ -> QD: idsAbiertos()
+          activate QD
+          QD --> GQ: List<String>
+          deactivate QD
+          loop [Por cada id abierto]
+            GQ -> GQ: bloquear(id)
+            activate GQ
+              GQ -> QD: bloquearPorId(id)
+              activate QD
+              QD --> GQ: Optional<Cuestionario>
+              deactivate QD
+            GQ --> GQ: Cuestionario
+            deactivate GQ
+            GQ -> GQ: expirarSiCorresponde(q)
+            activate GQ
+              GQ -> GQ: abierto(q)
+              activate GQ
+              GQ --> GQ: boolean
+              deactivate GQ
+              opt [Abierto y vencido según fechaFin o tiempoLimite]
+                GQ -> ST: expirar(q)
+                activate ST
+                  ST -> Q: setEstado(SIN_CONTESTAR o INCOMPLETO); actualizar fechas
+                  activate Q
+                  Q --> ST: void
+                  deactivate Q
+                ST --> GQ: void
+                deactivate ST
+              end
+            GQ --> GQ: boolean vencido
+            deactivate GQ
+          end
+        GQ --> GQ: void
+        deactivate GQ
+        loop [Por cada id de candidato seleccionado]
+          GQ -> GC: buscarEntidad(id)
+          activate GC
+            GC -> CD: findByidCandidatoAndEliminadoFalse(id)
+            activate CD
+            CD --> GC: Optional<Candidato>
+            deactivate CD
+          GC --> GQ: Candidato
+          deactivate GC
+          GQ -> QD: findByCandidato_IdCandidato(id)
+          activate QD
+          QD --> GQ: List<Cuestionario>
+          deactivate QD
+          loop [Por cada cuestionario]
+            GQ -> GQ: abierto(q)
+            activate GQ
+            GQ --> GQ: boolean
+            deactivate GQ
+            opt [Abierto]
+              note over GQ: Agregar candidato a ocupados.
+            end
+          end
+        end
+        note over GQ: Si ocupados no está vacío: IllegalArgumentException.
+        GQ -> GQ: UUID.randomUUID().toString()
+        activate GQ
+        GQ --> GQ: String idEvaluacion
+        deactivate GQ
+        loop [Por cada candidato, ordenado por id]
+          create Q
+          GQ -> Q: <<create>> Cuestionario()
+          activate Q
+          Q --> GQ: instancia creada
+          deactivate Q
+          GQ -> GQ: clave()
+          activate GQ
+            loop [do-while: repetir si clave ya existe]
+              note over GQ: Generar 8 caracteres, al menos una letra y un número; mezclar.
+              GQ -> QD: findByClaveCuestionario(clave)
+              activate QD
+              QD --> GQ: Optional<Cuestionario>
+              deactivate QD
+            end
+          GQ --> GQ: String clave única
+          deactivate GQ
+          GQ -> Q: Asignar candidato, función, clave, evaluación, EstadoActivo y configuración
+          activate Q
+          Q --> GQ: void
+          deactivate Q
+          GQ -> QD: saveAndFlush(q)
+          activate QD
+          QD --> GQ: Cuestionario persistido
+          deactivate QD
+          GQ -> GQ: crearBloques(q, modelo)
+          activate GQ
+            loop [Por cada FactorEvaluable]
+              note over GQ: Copiar y mezclar preguntas del factor.
+              loop [Por cada una de las dos preguntas seleccionadas]
+                create R
+                GQ -> R: <<create>> RespuestaCandidato()
+                activate R
+                R --> GQ: instancia creada
+                deactivate R
+                GQ -> MP: copiar(p: Pregunta)
+                activate MP
+                MP --> GQ: String opcionesModelo
+                deactivate MP
+                GQ -> R: Asignar pregunta, enunciado, opciones históricas, factor, competencia y mínimo
+                activate R
+                R --> GQ: void
+                deactivate R
+                note over GQ: Agregar r a lista respuestas.
+              end
+            end
+            note over GQ: Mezclar respuestas; b = null.
+            loop [i = 0 .. respuestas.size()-1]
+              opt [i % preguntasPorBloque == 0]
+                create B
+                GQ -> B: <<create>> BloqueCuestionario()
+                activate B
+                B --> GQ: instancia creada
+                deactivate B
+                GQ -> B: setCuestionario(q); setNroBloque(i / preguntasPorBloque + 1)
+                activate B
+                B --> GQ: void
+                deactivate B
+                GQ -> BD: saveAndFlush(b)
+                activate BD
+                BD --> GQ: BloqueCuestionario
+                deactivate BD
+                GQ -> Q: getBloques().add(b)
+                activate Q
+                Q --> GQ: boolean
+                deactivate Q
+              end
+              GQ -> R: setNroBloque; setOrdenPregunta(i); setBloque(b)
+              activate R
+              R --> GQ: void
+              deactivate R
+              GQ -> RD: save(r)
+              activate RD
+              RD --> GQ: RespuestaCandidato guardada
+              deactivate RD
+              GQ -> B: getRespuestaCandidatos().add(guardada)
+              activate B
+              B --> GQ: boolean
+              deactivate B
+            end
+          GQ --> GQ: void
+          deactivate GQ
+          GQ -> GC: toCandidatoClaveDTO(c, q)
+          activate GC
+          GC --> GQ: CandidatoClaveDTO
+          deactivate GC
+        end
+        note over GQ: Construir EvaluacionResultadoDTO(idEvaluacion, nombreFuncion, claves).
+      GQ --> EC: EvaluacionResultadoDTO
+      deactivate GQ
+    EC --> UI: HTTP 200 · EvaluacionResultadoDTO (JSON)
+    deactivate EC
+  UI --> A: Evaluación creada o aviso
+  deactivate UI
+  opt [Solicita exportación Excel y no cancela selector]
+    A -> UI: Exportar Excel
+    activate UI
+      UI -> EC: GET /api/evaluaciones/{id}/exportar?formato=xls
+      activate EC
+        EC -> GE: exportar(id, "xls")
+        activate GE
+          GE -> GQ: datosEvaluacion(id)
+          activate GQ
+            GQ -> QD: findByIdEvaluacion(id)
+            activate QD
+            QD --> GQ: List<Cuestionario>
+            deactivate QD
+            loop [Por cada cuestionario de la evaluación]
+              GQ -> GC: toCandidatoClaveDTO(q.candidato, q)
+              activate GC
+              GC --> GQ: CandidatoClaveDTO
+              deactivate GC
+            end
+          GQ --> GE: EvaluacionResultadoDTO
+          deactivate GQ
+          note over GE: Crear archivo temporal y filas de candidatos.
+          create EX
+          GE -> EX: <<create>> Exportador(excel)
+          activate EX
+          EX --> GE: instancia creada
+          deactivate EX
+          GE -> EX: exportar(encabezados, filas, ruta)
+          activate EX
+            EX -> XL: exportar(encabezados, filas, ruta)
+            activate XL
+            XL --> EX: void
+            deactivate XL
+          EX --> GE: void
+          deactivate EX
+          note over GE: Leer bytes; eliminar temporal en finally.
+        GE --> EC: ArchivoDTO
+        deactivate GE
+      EC --> UI: HTTP 200 · ResponseEntity<byte[]> + Content-Disposition
+      deactivate EC
+    UI --> A: Archivo descargado o aviso
+    deactivate UI
+  end
+  note over UI: Terminar: volver al menú.
+end
+note over UI,GQ: Si una llamada lanza excepción, se interrumpe el flujo normal;\nGlobalExceptionHandler produce el error HTTP y useOperacion muestra el mensaje.
+note over GQ,RD: evaluar() es transaccional; el modelo se genera durante CU25.
+@enduml

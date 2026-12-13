@@ -1,0 +1,223 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam maxMessageSize 65
+hide footbox
+autonumber
+title CU21 — Dar alta Pregunta
+actor "Consultor" as A
+boundary "pantalla: Preguntas / FormularioPregunta" as UI
+control "competencias: CompetenciasController" as CC
+control "factores: FactoresController" as FC
+control "gestorCompetencias: GestorCompetencias" as GC
+participant "gestorFactores: GestorFactores" as GF
+participant "competenciaDAO: CompetenciaDAO" as CD
+participant "factorDAO: FactorDAO" as FD
+control "opciones: OpcionesController" as OC
+participant "gestorOpciones: GestorOpciones" as GO
+participant "opcionDAO: OpcionRespuestaDAO" as OD
+control "preguntas: PreguntasController" as PC
+participant "gestorPreguntas: GestorPreguntas" as GP
+participant "preguntaDAO: PreguntaDAO" as PD
+entity "p: Pregunta" as P
+participant "observador: ObservadorAuditoria" as OA
+participant "gestorAcceso: GestorAcceso" as GA
+participant "consultorDAO: ConsultorDAO" as AD
+entity "registro: RegistroAuditoria" as RA
+participant "registroDAO: RegistroAuditoriaDAO" as RD
+A -> UI: Nueva pregunta
+activate UI
+  UI -> CC: GET /api/competencias
+  activate CC
+    CC -> GC: listar()
+    activate GC
+      GC -> CD: findByEliminadoFalse()
+      activate CD
+      CD --> GC: List<Competencia>
+      deactivate CD
+      GC -> GC: convertir competencias a DTO
+      activate GC
+      GC --> GC: List<CompetenciaDTO>
+      deactivate GC
+    GC --> CC: List<CompetenciaDTO>
+    deactivate GC
+  CC --> UI: HTTP 200 · List<CompetenciaDTO> (JSON)
+  deactivate CC
+  UI -> FC: GET /api/factores
+  activate FC
+    FC -> GF: listar(null)
+    activate GF
+      GF -> FD: findByEliminadoFalse()
+      activate FD
+      FD --> GF: List<Factor>
+      deactivate FD
+      GF -> GF: convertir factores a DTO
+      activate GF
+      GF --> GF: List<FactorDTO>
+      deactivate GF
+    GF --> FC: List<FactorDTO>
+    deactivate GF
+  FC --> UI: HTTP 200 · List<FactorDTO> (JSON)
+  deactivate FC
+  UI -> OC: GET /api/opciones?disponibles=true
+  activate OC
+    OC -> GO: buscar(OpcionRespuestaNombreDTO(null), true)
+    activate GO
+      GO -> OD: buscarOpcionesDisponibles()
+      activate OD
+      OD --> GO: List<OpcionRespuesta>
+      deactivate OD
+      GO -> GO: mapear opciones con toDTO()
+      activate GO
+      GO --> GO: List<OpcionRespuestaDTO>
+      deactivate GO
+    GO --> OC: List<OpcionRespuestaDTO>
+    deactivate GO
+  OC --> UI: HTTP 200 · List<OpcionRespuestaDTO> (JSON)
+  deactivate OC
+UI --> A: Formulario de alta
+deactivate UI
+loop [Mientras no cancela ni finaliza el alta]
+  note over UI: Competencia y factor se filtran localmente; se selecciona un grupo de opciones.
+  opt [Generar con IA]
+    ref over A,UI : CU33 — Generar pregunta con IA; completa formulario sin guardar
+  end
+  A -> UI: Ingresar datos y ponderaciones; Guardar
+  activate UI
+    loop [Por cada opción del grupo seleccionado]
+      UI -> UI: Actualizar puntaje y suma
+      activate UI
+      UI --> UI: suma actual
+      deactivate UI
+    end
+    alt [Menos de 2 opciones o suma distinta de 10]
+      note over UI: Mostrar error y conservar formulario
+    else [Validación local correcta]
+      UI -> PC: POST /api/preguntas · PreguntaPonderacionesDTO
+      activate PC
+        PC -> PC: leer id de consultor en HttpSession
+        activate PC
+        PC --> PC: String consultor
+        deactivate PC
+        PC -> GP: alta(datos, consultor)
+        activate GP
+          GP -> GP: validar(datos.pregunta(), null)
+          activate GP
+            note over GP: Validar requeridos, longitudes y mínimo de dos opciones.
+            GP -> PD: findByFactor_IdFactorAndEliminadoFalse(idFactor)
+            activate PD
+            PD --> GP: List<Pregunta>
+            deactivate PD
+            loop [Por cada pregunta del factor]
+              note over GP: Si nombre o enunciado repetido: IllegalArgumentException.
+            end
+          GP --> GP: void
+          deactivate GP
+          GP -> GP: toEntity(dto: PreguntaDTO)
+          activate GP
+            create P
+            GP -> P: <<create>> Pregunta()
+            activate P
+            P --> GP: instancia creada
+            deactivate P
+            GP -> P: setNombre / setEnunciado / setDescripcion / setEliminado(false)
+            activate P
+            P --> GP: void
+            deactivate P
+            GP -> GF: buscarPorId(idFactor)
+            activate GF
+              GF -> FD: findByIdFactorAndEliminadoFalse(idFactor)
+              activate FD
+              FD --> GF: Optional<Factor>
+              deactivate FD
+            GF --> GP: Factor
+            deactivate GF
+            GP -> P: setFactor(factor)
+            activate P
+            P --> GP: void
+            deactivate P
+            loop [Por cada id de opción seleccionado, ordenado]
+              GP -> GO: buscarDisponiblePorId(idOpcion)
+              activate GO
+                GO -> OD: buscarDisponiblePorId(idOpcion)
+                activate OD
+                OD --> GO: Optional<OpcionRespuesta>
+                deactivate OD
+              GO --> GP: OpcionRespuesta
+              deactivate GO
+            end
+            GP -> P: setOpcionesRespuesta(Set<OpcionRespuesta>)
+            activate P
+            P --> GP: void
+            deactivate P
+          GP --> GP: Pregunta
+          deactivate GP
+          GP -> GP: aplicarPonderaciones(p, datos.ponderaciones())
+          activate GP
+            loop [Por cada OpcionRespuestaIdPuntajeDTO]
+              note over GP: Validar ponderación y detectar id repetido; construir mapa de puntos.
+            end
+            note over GP: Exigir IDs coincidentes, suma 10, orden consecutivo y mismo grupo.
+            loop [Por cada opción asociada a p]
+              note over GP: Asignar puntaje de la opción desde el mapa.
+            end
+          GP --> GP: void
+          deactivate GP
+          GP -> PD: save(p)
+          activate PD
+          PD --> GP: Pregunta persistida
+          deactivate PD
+          GP -> GP: auditar(p, ALTA, consultor)
+          activate GP
+            GP -> GP: notifyObservers(evento: EventoAuditoria)
+            activate GP
+              loop [Por cada Observer registrado]
+                GP -> OA: update(evento)
+                activate OA
+                  OA -> GA: buscarConsultor(id normalizado)
+                  activate GA
+                    GA -> AD: findById(id)
+                    activate AD
+                    AD --> GA: Optional<Consultor>
+                    deactivate AD
+                  GA --> OA: Consultor
+                  deactivate GA
+                  create RA
+                  OA -> RA: <<create>> RegistroAuditoria()
+                  activate RA
+                  RA --> OA: instancia creada
+                  deactivate RA
+                  OA -> RA: Asignar entidad, acción, fechaHora y consultor
+                  activate RA
+                  RA --> OA: void
+                  deactivate RA
+                  OA -> RD: save(registro)
+                  activate RD
+                  RD --> OA: RegistroAuditoria
+                  deactivate RD
+                OA --> GP: void
+                deactivate OA
+              end
+            GP --> GP: void
+            deactivate GP
+          GP --> GP: void
+          deactivate GP
+          GP -> GP: toDTO(p)
+          activate GP
+          GP --> GP: PreguntaDTO
+          deactivate GP
+        GP --> PC: PreguntaDTO
+        deactivate GP
+      PC --> UI: HTTP 200 · PreguntaDTO (JSON)
+      deactivate PC
+      note over UI: Si guarda: ¿Desea cargar otra? Sí: recargar; No: volver a CU20.
+    end
+  UI --> A: Mensaje de éxito o error
+  deactivate UI
+  note over UI: Cancelar: volver a Gestionar preguntas sin alta.
+end
+note over UI,GP: Si una llamada lanza excepción, se interrumpe el flujo normal;\nGlobalExceptionHandler produce el error HTTP y useOperacion muestra el mensaje.
+note over GP,OA: alta() es transaccional; una excepción no controlada impide confirmar el alta.
+@enduml

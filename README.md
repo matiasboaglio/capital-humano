@@ -64,6 +64,77 @@ capital-humano/
 
 El navegador accede al frontend en el puerto 3000. Next.js reenvía las solicitudes `/api` al backend en el puerto 8080. Los controladores delegan las operaciones en los gestores, que aplican las reglas de negocio y acceden a PostgreSQL mediante los DAO.
 
+## Endpoints REST por caso de uso
+
+La API REST se ejecuta en `http://localhost:8080`. Desde el frontend, Next.js reenvía las rutas `/api` al backend. La siguiente tabla relaciona los casos de uso del enunciado con los endpoints declarados en los controladores del proyecto. Los endpoints compartidos pueden intervenir en más de un CU.
+
+Los parámetros de ruta se indican entre llaves (`{id}`); los filtros y otros parámetros de consulta se indican después de `?`. Las operaciones de alta, modificación y autenticación reciben datos JSON en el cuerpo de la solicitud. La importación de candidatos utiliza `multipart/form-data`, que permite enviar archivos (el `.csv` de importación) y otros datos en una misma petición.
+
+| CU | Caso de uso | Método y endpoint | Utilización |
+|---|---|---|---|
+| CU01 | Autenticar usuario | `POST /api/acceso/consultor` | Autenticar al consultor y crear su sesión. |
+| CU01 | Autenticar usuario | `POST /api/acceso/candidato` | Autenticar al candidato mediante documento y clave de ingreso. |
+| CU06 | Importar Candidatos | `POST /api/candidatos/importar` | Importar el CSV mediante el campo `archivo`. |
+| CU08 | Gestionar Puestos o funciones | `GET /api/puestos?codigo=...&nombre=...&empresa=...` | Buscar puestos según filtros opcionales. |
+| CU09 | Dar de alta Puesto o función | `GET /api/competencias` | Consultar las competencias disponibles para el puesto. |
+| CU09 | Dar de alta Puesto o función | `POST /api/puestos` | Registrar el puesto y sus asociaciones. | 
+| CU11 | Dar de baja un Puesto o función | `DELETE /api/puestos/{id}` | Eliminar lógicamente el puesto. |
+| CU12 | Gestión de Competencias | `GET /api/competencias` | Listar competencias. |
+| CU12 | Gestión de Competencias | `GET /api/competencias/{id}` | Consultar una competencia por identificador. |
+| CU13 | Dar de alta Competencia | `POST /api/competencias` | Registrar una competencia. |
+| CU15 | Dar de baja Competencia | `DELETE /api/competencias/{id}` | Eliminar lógicamente la competencia. |
+| CU16 | Gestión de Factores | `GET /api/competencias` | Consultar competencias. |
+| CU16 | Gestión de Factores | `GET /api/factores?idCompetencia=...` | Listar factores, opcionalmente filtrados por competencia. |
+| CU17 | Dar de alta Factor | `GET /api/competencias` | Consultar competencias para asociar el factor. |
+| CU17 | Dar de alta Factor | `POST /api/factores` | Registrar un factor. |
+| CU19 | Dar de baja Factor | `DELETE /api/factores/{id}` | Eliminar lógicamente el factor y sus preguntas asociadas. |
+| CU20 | Gestionar Preguntas | `GET /api/competencias` | Cargar competencias para la búsqueda. |
+| CU20 | Gestionar Preguntas | `GET /api/factores?idCompetencia=...` | Cargar factores para la búsqueda. |
+| CU20 | Gestionar Preguntas | `GET /api/preguntas?nombre=...&idFactor=...&idCompetencia=...` | Buscar preguntas mediante filtros opcionales. |
+| CU21 | Dar alta Pregunta | `GET /api/competencias` | Consultar las competencias disponibles. |
+| CU21 | Dar alta Pregunta | `GET /api/factores?idCompetencia=...` | Consultar los factores de la competencia. |
+| CU21 | Dar alta Pregunta | `GET /api/opciones?disponibles=true` | Consultar opciones de respuesta disponibles. |
+| CU21 | Dar alta Pregunta | `POST /api/preguntas` | Registrar una pregunta con sus opciones y ponderaciones. |
+| CU22 | Modificar Pregunta | `GET /api/preguntas/{id}` | Recuperar los datos de la pregunta. |
+| CU22 | Modificar Pregunta | `GET /api/preguntas/{id}/opciones` | Recuperar las opciones y ponderaciones asociadas. |
+| CU22 | Modificar Pregunta | `GET /api/competencias` | Consultar competencias. |
+| CU22 | Modificar Pregunta | `GET /api/factores?idCompetencia=...` | Consultar factores. |
+| CU22 | Modificar Pregunta | `GET /api/opciones?disponibles=true` | Consultar opciones de respuesta disponibles. |
+| CU22 | Modificar Pregunta | `PUT /api/preguntas/{id}` | Actualizar la pregunta. |
+| CU23 | Dar de baja una Pregunta | `DELETE /api/preguntas/{id}` | Eliminar lógicamente la pregunta y registrar su auditoría. |
+| CU24 | Gestionar Opciones de Respuestas | `GET /api/opciones/grupos?nombre=...` | Buscar grupos de opciones por nombre. |
+| CU24 | Gestionar Opciones de Respuestas | `GET /api/opciones?nombre=...&disponibles=...` | Consultar opciones individuales con filtros opcionales. |
+| CU25 | Evaluar a Candidato | `GET /api/candidatos?nombre=...&apellido=...&nroCandidato=...` | Buscar candidatos. |
+| CU25 | Evaluar a Candidato | `GET /api/puestos?codigo=...&nombre=...&empresa=...` | Buscar puestos. |
+| CU25 | Evaluar a Candidato | `POST /api/evaluaciones/validar` | Validar la evaluación antes de generarla. |
+| CU25 | Evaluar a Candidato | `POST /api/evaluaciones` | Generar evaluaciones, cuestionarios y claves de ingreso. |
+| CU25 | Evaluar a Candidato | `GET /api/evaluaciones/{id}/exportar?formato=xls` | Descargar el archivo de candidatos y claves de ingreso; formatos `csv`, `xls` y `xlsx` (por defecto `xls`). |
+| CU26 | Completar Cuestionario | `GET /api/micuestionario` | Recuperar el cuestionario del candidato autenticado. |
+| CU26 | Completar Cuestionario | `POST /api/micuestionario/comenzar` | Comenzar o continuar el cuestionario. |
+| CU26 | Completar Cuestionario | `POST /api/micuestionario/responder` | Registrar las respuestas de un bloque y finalizar el cuestionario cuando corresponda. |
+| CU28 | Emitir Orden de mérito | `GET /api/evaluaciones/puestosmerito?codigo=...&nombre=...&empresa=...` | Buscar puestos para emitir el orden de mérito. |
+| CU28 | Emitir Orden de mérito | `GET /api/evaluaciones?idFuncion=...` | Listar las evaluaciones del puesto seleccionado. |
+| CU28 | Emitir Orden de mérito | `GET /api/evaluaciones/merito?idFuncion=...&evaluaciones=...` | Obtener el orden de mérito de las evaluaciones seleccionadas. |
+| CU29 | Dar de alta Opción de Respuesta | `POST /api/opciones` | Registrar un grupo de opciones de respuesta. |
+| CU30 | Modificar Opción de Respuesta | — | No se identifica un endpoint de modificación de opciones. |
+| CU31 | Dar de baja una opción de Respuesta | `DELETE /api/opciones/grupos?nombre=...` | Eliminar lógicamente un grupo de opciones, previa validación de sus asociaciones. |
+| CU32 | Finalizar cuestionarios | — | Operación automática ejecutada por `CierreProgramado` mediante `@Scheduled`, que invoca `GestorCuestionarios.actualizarEstados()` cada 60 segundos de demora entre ejecuciones. No requiere endpoint REST. |
+| CU33 | Generar pregunta con Inteligencia Artificial | `POST /api/preguntas/generar` | Generar una propuesta de pregunta mediante Gemini, sin guardarla automáticamente. |
+
+### Endpoints auxiliares de sesión
+
+| Método y endpoint | Utilización |
+|---|---|
+| `GET /api/acceso/sesion` | Consultar el perfil y el identificador de la sesión autenticada. |
+| `POST /api/acceso/salir` | Cerrar la sesión del usuario. |
+
+### Aclaraciones
+
+- En CU28, el parámetro `evaluaciones` admite múltiples identificadores (por ejemplo, `evaluaciones=EV001&evaluaciones=EV002`, con identificadores ilustrativos). La impresión del reporte se realiza desde el frontend.
+- La exportación del CU25 contiene candidatos y claves de ingreso; no debe confundirse con la exportación de resultados del CU07.
+- Los endpoints sin implementación identificada se indican expresamente; no se presume que existan por el solo hecho de figurar en el enunciado.
+- Para consultar los parámetros, esquemas de solicitud y respuesta y probar las operaciones disponibles, acceder a Swagger UI en `http://localhost:8080/swagger-ui/index.html`. Las operaciones que requieren autenticación deben ejecutarse con la sesión correspondiente.
+
 ## Para ejecutar el programa
 
 ### Requisitos previos

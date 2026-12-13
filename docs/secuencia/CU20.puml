@@ -1,0 +1,106 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 12
+skinparam maxMessageSize 65
+hide footbox
+autonumber
+title CU20 — Gestionar Preguntas
+actor "Consultor" as A
+boundary "pantalla: Preguntas / FormularioPregunta" as UI
+control "competencias: CompetenciasController" as CC
+control "factores: FactoresController" as FC
+control "gestorCompetencias: GestorCompetencias" as GC
+participant "gestorFactores: GestorFactores" as GF
+participant "competenciaDAO: CompetenciaDAO" as CD
+participant "factorDAO: FactorDAO" as FD
+control "preguntas: PreguntasController" as PC
+participant "gestorPreguntas: GestorPreguntas" as GP
+participant "preguntaDAO: PreguntaDAO" as PD
+A -> UI: Seleccionar Gestionar preguntas
+activate UI
+  UI -> CC: GET /api/competencias
+  activate CC
+    CC -> GC: listar()
+    activate GC
+      GC -> CD: findByEliminadoFalse()
+      activate CD
+      CD --> GC: List<Competencia>
+      deactivate CD
+      GC -> GC: convertir competencias a DTO
+      activate GC
+      GC --> GC: List<CompetenciaDTO>
+      deactivate GC
+    GC --> CC: List<CompetenciaDTO>
+    deactivate GC
+  CC --> UI: HTTP 200 · List<CompetenciaDTO> (JSON)
+  deactivate CC
+  UI -> FC: GET /api/factores
+  activate FC
+    FC -> GF: listar(null)
+    activate GF
+      GF -> FD: findByEliminadoFalse()
+      activate FD
+      FD --> GF: List<Factor>
+      deactivate FD
+      GF -> GF: convertir factores a DTO
+      activate GF
+      GF --> GF: List<FactorDTO>
+      deactivate GF
+    GF --> FC: List<FactorDTO>
+    deactivate GF
+  FC --> UI: HTTP 200 · List<FactorDTO> (JSON)
+  deactivate FC
+UI --> A: Formulario y filtros disponibles
+deactivate UI
+loop [Mientras permanece en Gestionar preguntas]
+  alt [Buscar]
+    A -> UI: Ingresar filtros y pulsar Buscar
+    activate UI
+      UI -> UI: buscar() / validar filtros
+      activate UI
+      UI --> UI: filtros válidos o error
+      deactivate UI
+      alt [Sin filtros]
+        note over UI: Ingrese al menos un filtro
+      end
+      opt [Al menos un filtro informado]
+        UI -> PC: GET /api/preguntas?nombre&idFactor&idCompetencia
+        activate PC
+          PC -> GP: buscar(filtro: PreguntaNombreFactorCompetenciaDTO)
+          activate GP
+            GP -> PD: findByEliminadoFalse()
+            activate PD
+            PD --> GP: List<Pregunta>
+            deactivate PD
+            loop [Por cada pregunta recuperada]
+              opt [Factor y competencia activos; coincide con filtros]
+                GP -> GP: toDTO(p: Pregunta)
+                activate GP
+                GP --> GP: PreguntaDTO
+                deactivate GP
+              end
+            end
+          GP --> PC: List<PreguntaDTO>
+          deactivate GP
+        PC --> UI: HTTP 200 · List<PreguntaDTO> (JSON)
+        deactivate PC
+        UI -> UI: P(r): actualizar preguntas
+        activate UI
+        UI --> UI: estado React actualizado
+        deactivate UI
+      end
+    UI --> A: Grilla actualizada o aviso
+    deactivate UI
+  else [Nueva pregunta]
+    ref over A,UI : CU21 — Dar alta Pregunta
+  else [Modificar pregunta]
+    ref over A,UI : CU22 — Modificar Pregunta
+  else [Eliminar pregunta]
+    ref over A,UI : CU23 — Dar de baja una Pregunta (incluye confirmación)
+    note over UI: Si DELETE exitoso: quitar fila; si cancela o falla: conservar grilla.
+  end
+end
+note over UI: Si una llamada lanza excepción, se interrumpe el flujo normal;\nGlobalExceptionHandler produce el error HTTP y useOperacion muestra el mensaje.
+@enduml
